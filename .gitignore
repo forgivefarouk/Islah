@@ -3,6 +3,13 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+.venv/
+__pycache__/
+*.pyc
+.env
+logs/
+uploads/
+
 # C extensions
 *.so
 
