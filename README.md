@@ -1,6 +1,9 @@
 # 🧠 Islah Data Pipeline
 
-A scalable data ingestion and processing system built using **Clean Architecture** principles, designed for preparing high-quality datasets for LLMs and AI applications.
+A scalable data ingestion and processing system designed for preparing high-quality datasets for LLMs and AI applications.
+
+
+![Islah Banner](assets/islah_image.png)
 
 ---
 
@@ -26,34 +29,6 @@ src/
 ├── infrastructure/
 ├── main.py
 ```
-
----
-
-## 🔄 Pipeline Flow
-
-```
-Upload File
-   ↓
-Reader (PDF / TXT)
-   ↓
-Cleaner
-   ↓
-Chunker
-   ↓
-MongoDB
-```
-
----
-
-## 🛠️ Tech Stack
-
-* Python 3.12
-* FastAPI
-* MongoDB
-* PyPDF
-* Loguru
-* LangChain (for chunking)
-* Docker
 
 ---
 
@@ -98,50 +73,6 @@ http://127.0.0.1:8000/docs
 
 ---
 
-## 📂 Example API Usage
-
-### Upload file
-
-```
-POST /upload
-```
-
-Supports:
-
-* PDF files
-* TXT files
-
----
-
-## 🧠 Project Structure Explained
-
-| Layer              | Responsibility                                 |
-| ------------------ | ---------------------------------------------- |
-| **Domain**         | Core models (Document, Chunk)                  |
-| **Application**    | Business logic (cleaning, chunking, ingestion) |
-| **Infrastructure** | External systems (MongoDB, file readers)       |
-| **API (main)**     | HTTP interface                                 |
-
----
-
-## 🔮 Future Improvements
-
-* ⚡ Celery + Redis for async processing
-* 🌐 Web crawling ingestion
-* 🧠 Embedding pipeline
-* 📊 Vector DB (Qdrant)
-* 🔍 Search & retrieval APIs
-* 📈 Observability (Prometheus, Grafana)
-
----
-
-## 📌 Notes
-
-* MongoDB database is created automatically after first insert
-* Make sure Docker is running before starting the API
-* Do not commit `.env` or `.venv`
-
----
 
 ## 📄 License
 
