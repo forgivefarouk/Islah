@@ -1,4 +1,4 @@
-# 🧠 Islah Data Pipeline
+# 🧠 Islah
 
 A scalable data ingestion and processing system designed for preparing high-quality datasets for LLMs and AI applications.
 
@@ -54,7 +54,9 @@ uv add fastapi uvicorn pymongo pypdf loguru python-dotenv pydantic pydantic-sett
 ### 3. Run MongoDB (Docker)
 
 ```bash
-docker run -d --name mongo_pdf_curation -p 27017:27017 mongodb/mongodb-community-server:latest ```
+docker run -d --name mongo_pdf_curation -p 27017:27017 mongodb/mongodb-community-server:latest 
+
+```
 ---
 
 ### 4. Run the API
