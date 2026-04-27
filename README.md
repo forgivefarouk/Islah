@@ -1,121 +1,148 @@
+# 🧠 Islah Data Pipeline
 
-1- First step
+A scalable data ingestion and processing system built using **Clean Architecture** principles, designed for preparing high-quality datasets for LLMs and AI applications.
 
-pdf_curation_app/
-├── src/
-│   └── app/
-│       ├── domain/
-│       │   ├── document.py
-│       │   └── chunk.py
-│       │
-│       ├── application/
-│       │   ├── ports.py
-│       │   ├── cleaning.py
-│       │   ├── chunking.py
-│       │   └── ingest_document_use_case.py
-│       │
-│       ├── infrastructure/
-│       │   ├── readers/
-│       │   │   ├── pdf_reader.py
-│       │   │   └── txt_reader.py
-│       │   │
-│       │   ├── mongo_repository.py
-│       │   └── config.py
-│       │
-│       └── main.py
-│
-├── uploads/
-├── .env
-├── requirements.txt
-└── README.md
+---
 
+## 🚀 Features
 
+* 📄 **PDF & TXT ingestion**
+* 🧹 **Text cleaning & normalization**
+* ✂️ **Flexible chunking strategies** (Fixed / Recursive)
+* 🗄️ **MongoDB storage**
+* 🧱 **Clean Architecture structure**
+* 🔌 **Highly extensible** (add new readers, cleaners, chunkers easily)
 
+---
 
+## 🏗️ Architecture
 
+This project follows **Clean Architecture**:
 
+```
+src/
+├── domain/
+├── application/
+├── infrastructure/
+├── main.py
+```
 
+---
 
-data_curation_app/
-│
-├── configs/
-│   ├── cleaning.yaml
-│   ├── deduplication.yaml
-│   ├── chunking.yaml
-│   └── dataset_generation.yaml
-│
-├── src/
-│   └── data_curation/
-│       │
-│       ├── domain/
-│       │   ├── document.py
-│       │   ├── chunk.py
-│       │   └── dataset_item.py
-│       │
-│       ├── application/
-│       │   ├── ports/
-│       │   │   ├── readers.py
-│       │   │   ├── repositories.py
-│       │   │   ├── cleaners.py
-│       │   │   ├── deduplicators.py
-│       │   │   ├── chunkers.py
-│       │   │   └── dataset_generators.py
-│       │   │
-│       │   ├── services/
-│       │   │   ├── cleaning_service.py
-│       │   │   ├── deduplication_service.py
-│       │   │   ├── chunking_service.py
-│       │   │   └── dataset_generation_service.py
-│       │   │
-│       │   └── use_cases/
-│       │       ├── clean_text.py
-│       │       ├── process_documents.py
-│       │       └── generate_finetune_dataset.py
-│       │
-│       ├── adapters/
-│       │   ├── api/
-│       │   │   ├── schemas.py
-│       │   │   └── routes.py
-│       │   │
-│       │   ├── workflows/
-│       │   │   └── data_curation_workflow.py
-│       │   │
-│       │   └── factories/
-│       │       ├── cleaner_factory.py
-│       │       ├── deduplicator_factory.py
-│       │       ├── chunker_factory.py
-│       │       └── dataset_generator_factory.py
-│       │
-│       ├── infrastructure/
-│       │   ├── config/
-│       │   │   └── loader.py
-│       │   │
-│       │   ├── readers/
-│       │   │   ├── txt_reader.py
-│       │   │   ├── pdf_reader.py
-│       │   │   └── jsonl_reader.py
-│       │   │
-│       │   ├── writers/
-│       │   │   └── jsonl_writer.py
-│       │   │
-│       │   ├── database/
-│       │   │   ├── mongo_document_repository.py
-│       │   │   └── qdrant_vector_repository.py
-│       │   │
-│       │   ├── workers/
-│       │   │   ├── ray_runner.py
-│       │   │   └── celery_tasks.py
-│       │   │
-│       │   └── web/
-│       │       └── fastapi_app.py
-│       │
-│       └── main.py
-│
-├── tests/
-│   ├── unit/
-│   └── integration/
-│
-├── pyproject.toml
-├── README.md
-└── .env
+## 🔄 Pipeline Flow
 
+```
+Upload File
+   ↓
+Reader (PDF / TXT)
+   ↓
+Cleaner
+   ↓
+Chunker
+   ↓
+MongoDB
+```
+
+---
+
+## 🛠️ Tech Stack
+
+* Python 3.12
+* FastAPI
+* MongoDB
+* PyPDF
+* Loguru
+* LangChain (for chunking)
+* Docker
+
+---
+
+## ⚡ Getting Started
+
+### 1. Create virtual environment
+
+```bash
+uv venv
+source .venv/bin/activate
+```
+
+---
+
+### 2. Install dependencies
+
+```bash
+uv add fastapi uvicorn pymongo pypdf loguru python-dotenv pydantic pydantic-settings langchain-text-splitters
+```
+
+---
+
+### 3. Run MongoDB (Docker)
+
+```bash
+docker run -d --name mongo_pdf_curation -p 27017:27017 mongodb/mongodb-community-server:latest ```
+---
+
+### 4. Run the API
+
+```bash
+.venv/bin/python -m uvicorn src.main:app --reload
+```
+
+---
+
+### 5. Open API Docs
+
+```
+http://127.0.0.1:8000/docs
+```
+
+---
+
+## 📂 Example API Usage
+
+### Upload file
+
+```
+POST /upload
+```
+
+Supports:
+
+* PDF files
+* TXT files
+
+---
+
+## 🧠 Project Structure Explained
+
+| Layer              | Responsibility                                 |
+| ------------------ | ---------------------------------------------- |
+| **Domain**         | Core models (Document, Chunk)                  |
+| **Application**    | Business logic (cleaning, chunking, ingestion) |
+| **Infrastructure** | External systems (MongoDB, file readers)       |
+| **API (main)**     | HTTP interface                                 |
+
+---
+
+## 🔮 Future Improvements
+
+* ⚡ Celery + Redis for async processing
+* 🌐 Web crawling ingestion
+* 🧠 Embedding pipeline
+* 📊 Vector DB (Qdrant)
+* 🔍 Search & retrieval APIs
+* 📈 Observability (Prometheus, Grafana)
+
+---
+
+## 📌 Notes
+
+* MongoDB database is created automatically after first insert
+* Make sure Docker is running before starting the API
+* Do not commit `.env` or `.venv`
+
+---
+
+## 📄 License
+
+MIT License
