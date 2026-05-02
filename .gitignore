@@ -5,13 +5,14 @@ __pycache__/
 
 
 *.prof
-outputs/
 .venv/
 __pycache__/
 *.pyc
 .env
 logs/
 uploads/
+outputs/
+
 
 # C extensions
 *.so
