@@ -1,0 +1,3 @@
+- input_path=/mnt/d/workspace/enterprise_ai/Islah/sample_sft_data.jsonl
+- output_path=/mnt/d/workspace/enterprise_ai/Islah/output
+- text_field=text

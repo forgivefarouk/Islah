@@ -63,7 +63,16 @@ docker run -d --name mongo_pdf_curation -p 27017:27017 mongodb/mongodb-community
 
 ```bash
 .venv/bin/python -m uvicorn src.main:app --reload
+
+Or
+
+.venv/bin/python -m uvicorn src.main:app --reload --app-dir src
 ```
+
+### 5.To start RAY server
+```bash
+ RAY_MAX_LIMIT_FROM_API_SERVER=50000 .venv/bin/ray start --head   --node-ip-address=0.0.0.0   --port=6379   --dashboard-host=0.0.0.0   --dashboard-port=8265   --num-cpus=12   --num-gpus=1   --disable-usage-stats
+ ```
 
 ---
 

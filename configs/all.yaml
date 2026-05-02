@@ -1,0 +1,245 @@
+# configs/pipeline.yaml
+
+input_path: /mnt/d/workspace/enterprise_ai/Islah/storage/staging/**/*.jsonl
+output_path: /mnt/d/workspace/enterprise_ai/Islah/storage/curated/output
+text_field: text
+
+pipeline:
+  name: islah_text_curation_pipeline
+
+stages:
+  # -------------------------
+  # 1. Read JSONL input
+  # -------------------------
+  - _target_: nemo_curator.stages.text.io.reader.JsonlReader
+    file_paths: ${input_path}
+    files_per_partition: 1
+    fields: null
+
+  # -------------------------
+  # 2. Text cleaning / modifiers
+  # IMPORTANT:
+  # Modify expects the modifier as positional argument.
+  # So use _args_, not modifier:
+  # -------------------------
+
+  - _target_: nemo_curator.stages.text.modules.Modify
+    _args_:
+      - _target_: nemo_curator.stages.text.modifiers.UnicodeReformatter
+
+  - _target_: nemo_curator.stages.text.modules.Modify
+    _args_:
+      - _target_: nemo_curator.stages.text.modifiers.NewlineNormalizer
+
+  - _target_: nemo_curator.stages.text.modules.Modify
+    _args_:
+      - _target_: nemo_curator.stages.text.modifiers.UrlRemover
+
+  # Optional custom cleaner if you create it later:
+  #
+  # - _target_: nemo_curator.stages.text.modules.Modify
+  #   _args_:
+  #     - _target_: infrastructure.nemo_curator.modifiers.pdf_artifact_cleaner.PdfArtifactCleaner
+
+  # -------------------------
+  # 3. Basic length filters
+  # -------------------------
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.WordCountFilter
+      min_words: 10
+      max_words: 100000
+    text_field: ${text_field}
+    score_field: word_count
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.MeanWordLengthFilter
+      min_mean_word_length: 3
+      max_mean_word_length: 12
+    text_field: ${text_field}
+    score_field: mean_word_length
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.LongWordFilter
+      max_word_length: 1000
+    text_field: ${text_field}
+    score_field: long_word_score
+
+  # -------------------------
+  # 4. Character / symbol / punctuation filters
+  # -------------------------
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.NonAlphaNumericFilter
+      max_non_alpha_numeric_to_text_ratio: 0.25
+    text_field: ${text_field}
+    score_field: non_alpha_numeric_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.SymbolsToWordsFilter
+      max_symbol_to_word_ratio: 0.1
+      lang: en
+    text_field: ${text_field}
+    score_field: symbol_to_word_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.NumbersFilter
+      max_number_to_text_ratio: 0.15
+    text_field: ${text_field}
+    score_field: number_to_text_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.PunctuationFilter
+      max_num_sentences_without_endmark_ratio: 0.85
+    text_field: ${text_field}
+    score_field: punctuation_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.WhiteSpaceFilter
+      max_white_space_ratio: 0.25
+    text_field: ${text_field}
+    score_field: white_space_ratio
+
+  # -------------------------
+  # 5. Repetition filters
+  # -------------------------
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatedLinesFilter
+      max_repeated_line_fraction: 0.7
+    text_field: ${text_field}
+    score_field: repeated_line_fraction
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatedParagraphsFilter
+      max_repeated_paragraphs_ratio: 0.7
+    text_field: ${text_field}
+    score_field: repeated_paragraphs_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatedLinesByCharFilter
+      max_repeated_lines_char_ratio: 0.8
+    text_field: ${text_field}
+    score_field: repeated_lines_char_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatedParagraphsByCharFilter
+      max_repeated_paragraphs_char_ratio: 0.8
+    text_field: ${text_field}
+    score_field: repeated_paragraphs_char_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatingTopNGramsFilter
+      n: 2
+      max_repeating_ngram_ratio: 0.2
+    text_field: ${text_field}
+    score_field: repeating_2gram_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatingTopNGramsFilter
+      n: 3
+      max_repeating_ngram_ratio: 0.18
+    text_field: ${text_field}
+    score_field: repeating_3gram_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatingTopNGramsFilter
+      n: 4
+      max_repeating_ngram_ratio: 0.16
+    text_field: ${text_field}
+    score_field: repeating_4gram_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.RepeatingDuplicateNGramsFilter
+      n: 2
+      max_repeating_duplicate_ngram_ratio: 0.2
+    text_field: ${text_field}
+    score_field: duplicate_2gram_ratio
+
+  # -------------------------
+  # 6. Content-specific filters
+  # -------------------------
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.CommonEnglishWordsFilter
+      min_num_common_words: 2
+    text_field: ${text_field}
+    score_field: common_english_words
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.WordsWithoutAlphabetsFilter
+      min_words_with_alphabets: 0.8
+    text_field: ${text_field}
+    score_field: words_with_alphabets_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.BulletsFilter
+      max_bullet_lines_ratio: 0.9
+    text_field: ${text_field}
+    score_field: bullet_lines_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.ParenthesesFilter
+      max_parentheses_ratio: 0.1
+    text_field: ${text_field}
+    score_field: parentheses_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.BoilerPlateStringFilter
+      max_boilerplate_string_ratio: 0.4
+      remove_if_at_top_or_bottom: true
+    text_field: ${text_field}
+    score_field: boilerplate_ratio
+
+  # -------------------------
+  # 7. Special-purpose filters
+  # -------------------------
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.UrlsFilter
+      max_url_to_text_ratio: 0.2
+    text_field: ${text_field}
+    score_field: url_to_text_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.EllipsisFilter
+      max_num_lines_ending_with_ellipsis_ratio: 0.3
+    text_field: ${text_field}
+    score_field: ellipsis_ratio
+
+  - _target_: nemo_curator.stages.text.modules.ScoreFilter
+    filter_obj:
+      _target_: nemo_curator.stages.text.filters.PornographicUrlsFilter
+    text_field: ${text_field}
+    score_field: pornographic_url_score
+
+  # -------------------------
+  # 8. Write curated output
+  # -------------------------
+
+  - _target_: nemo_curator.stages.text.io.writer.JsonlWriter
+    path: ${output_path}
+    mode: overwrite
