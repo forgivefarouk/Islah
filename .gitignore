@@ -3,7 +3,7 @@ __pycache__/
 *.py[codz]
 *$py.class
 
-./outputs
+outputs
 .venv/
 __pycache__/
 *.pyc
