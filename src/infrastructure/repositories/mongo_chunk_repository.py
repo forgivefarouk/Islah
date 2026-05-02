@@ -1,8 +1,8 @@
 from loguru import logger
 
-from application.ports import ChunkRepository
-from domain.chunk import Chunk
-from infrastructure.db.chunk_document import ChunkDocument
+from domain.repositories.ports import ChunkRepository
+from domain.entities.chunk import Chunk
+from infrastructure.db.chunk_document import MongoChunk
 
 
 class MongoChunkRepository(ChunkRepository):
@@ -12,7 +12,7 @@ class MongoChunkRepository(ChunkRepository):
             return 0
 
         documents = [
-            ChunkDocument(
+            MongoChunk(
                 document_id=chunk.document_id,
                 filename=chunk.filename,
                 text=chunk.text,
@@ -22,7 +22,7 @@ class MongoChunkRepository(ChunkRepository):
             for chunk in chunks
         ]
 
-        success = ChunkDocument.bulk_insert(documents)
+        success = MongoChunk.bulk_insert(documents)
 
         if not success:
             return 0

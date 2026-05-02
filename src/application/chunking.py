@@ -1,7 +1,7 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from loguru import logger
-from domain.chunk import Chunk
-from domain.document import Document
+from domain.entities.chunk import Chunk
+from domain.entities.document import Document
 from abc import ABC, abstractmethod
 
 

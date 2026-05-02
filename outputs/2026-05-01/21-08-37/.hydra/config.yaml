@@ -1,0 +1,26 @@
+input_path: sample_sft_data.jsonl
+output_path: ./output
+text_field: text
+pipeline:
+  name: jsonl_data_processing
+stages:
+- _target_: nemo_curator.stages.text.io.reader.JsonlReader
+  file_paths: ${input_path}
+  files_per_partition: 1
+  fields: null
+- _target_: nemo_curator.stages.text.modules.ScoreFilter
+  filter_obj:
+    _target_: nemo_curator.stages.text.filters.WordCountFilter
+    min_words: 10
+    max_words: 100000
+  text_field: ${text_field}
+  score_field: word_count
+- _target_: nemo_curator.stages.text.modules.ScoreFilter
+  filter_obj:
+    _target_: nemo_curator.stages.text.filters.PunctuationFilter
+    max_num_sentences_without_endmark_ratio: 0.85
+  text_field: ${text_field}
+  score_field: null
+- _target_: nemo_curator.stages.text.io.writer.JsonlWriter
+  path: ${output_path}
+  mode: overwrite

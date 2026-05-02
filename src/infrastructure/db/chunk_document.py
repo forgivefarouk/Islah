@@ -1,7 +1,17 @@
 from infrastructure.db.nosql import NoSQLBaseDocument
 
 
-class ChunkDocument(NoSQLBaseDocument):
+
+class MongoDocument(NoSQLBaseDocument):
+    filename: str
+    text: str
+    metadata: dict = {}
+
+    class Settings:
+        name = "documents"
+
+
+class MongoChunk(NoSQLBaseDocument):
     document_id: str
     filename: str
     text: str
