@@ -4,7 +4,7 @@ from domain.entities.document import Document
 from domain.repositories.ports import DocumentReader
 
 class TXTReader(DocumentReader):
-    def read(self, source: str, filename: str, source_type: str = "txt") -> Document:
+    async def read(self, source: str, filename: str, source_type: str = "txt") -> Document:
         logger.info("Reading TXT document: {}", filename)
 
         try:

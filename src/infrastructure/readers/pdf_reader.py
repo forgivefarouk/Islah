@@ -10,7 +10,7 @@ from domain.repositories.ports import DocumentReader
 from uuid import uuid4
 
 class PDFReader(DocumentReader):
-    def read(
+    async def read(
         self,
         source: str,
         filename: str,
@@ -85,7 +85,7 @@ class PDFReader(DocumentReader):
                 },
             )
 
-    def read_pages(
+    async def read_pages(
         self,
         source: str,
         filename: str,
@@ -164,7 +164,7 @@ class PDFReader(DocumentReader):
 
         return page_documents
 
-    def extract_to_jsonl(
+    async def extract_to_jsonl(
         self,
         source: str,
         filename: str,
@@ -188,7 +188,7 @@ class PDFReader(DocumentReader):
 
         This JSONL file is what NeMo Curator should read.
         """
-        page_documents = self.read_pages(
+        page_documents = await self.read_pages(
             source=source,
             filename=filename,
             document_id=document_id,

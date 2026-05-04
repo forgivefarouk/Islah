@@ -1,0 +1,20 @@
+services:
+
+  mongodb:
+    image: mongodb/mongodb-community-server:latest
+    container_name: mongodb
+    ports:
+      - "27007:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - backend
+    restart: always
+
+
+volumes:
+  mongodb_data:
+
+networks:
+  backend:
+    

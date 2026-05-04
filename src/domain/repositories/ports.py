@@ -5,14 +5,14 @@ from domain.entities.document import Document
 
 
 class DocumentReader(Protocol):
-    def read(self, source: str, filename: str, source_type: str) -> Document:
+    async def read(self, source: str, filename: str, source_type: str) -> Document:
         ...
 
 
 class ChunkRepository(Protocol):
-    def save_chunks(self, chunks: list[Chunk]) -> int:
+    async def save_chunks(self, chunks: list[Chunk]) -> int:
         ...
 
 class DocumentRepository(Protocol):
-    def save_document(self, document: Document) -> int:
+    async def save_document(self, document: Document) -> int:
         ...

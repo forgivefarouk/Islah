@@ -19,7 +19,7 @@ def upload_files(files_to_upload):
     """Sync function to upload files"""
     with httpx.Client(timeout=None,trust_env=False) as client:
         response = client.post(
-            "http://127.0.0.1:8000/upload",
+            "http://127.0.0.1:8000/api/v1/upload",
             files=files_to_upload,
         )
         return response
