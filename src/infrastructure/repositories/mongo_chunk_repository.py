@@ -6,7 +6,7 @@ from infrastructure.db.chunk_document import MongoChunk
 
 
 class MongoChunkRepository(ChunkRepository):
-    def save_chunks(self, chunks: list[Chunk]) -> int:
+    async def save_chunks(self, chunks: list[Chunk]) -> int:
         if not chunks:
             logger.warning("No chunks to save")
             return 0
@@ -22,7 +22,7 @@ class MongoChunkRepository(ChunkRepository):
             for chunk in chunks
         ]
 
-        success = MongoChunk.bulk_insert(documents)
+        success = await MongoChunk.bulk_insert(documents)
 
         if not success:
             return 0

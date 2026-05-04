@@ -6,7 +6,7 @@ from infrastructure.db.chunk_document import MongoDocument
 
 
 class MongoDocumentRepository(DocumentRepository):
-    def save_document(self, document: Document) -> int:
+    async def save_document(self, document: Document) -> int:
         if not document:
             logger.warning("No document to save")
             return 0
@@ -19,7 +19,7 @@ class MongoDocumentRepository(DocumentRepository):
             )
         ]
 
-        success = MongoDocument.bulk_insert(documents)
+        success = await MongoDocument.bulk_insert(documents)
 
         if not success:
             return 0
