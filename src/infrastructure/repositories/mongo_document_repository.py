@@ -1,3 +1,5 @@
+import hashlib
+
 from loguru import logger
 
 from domain.repositories.ports import DocumentRepository
@@ -11,17 +13,59 @@ class MongoDocumentRepository(DocumentRepository):
             logger.warning("No document to save")
             return 0
 
-        documents = [
-            MongoDocument(
-                filename=document.filename,
-                text=document.text,
-                metadata=document.metadata,
+        document_key = self._build_document_key(document)
+        content_hash = self._build_content_hash(document.text)
+
+        existing_document = await MongoDocument.find(
+            document_key=document_key
+        )
+
+        if existing_document:
+            if existing_document.content_hash == content_hash:
+                logger.info(
+                    "Document already exists and is unchanged: {}",
+                    document.filename,
+                )
+                return 0
+
+            logger.info(
+                "Document exists but changed. Overwriting: {}",
+                document.filename,
             )
-        ]
 
-        success = await MongoDocument.bulk_insert(documents)
+            existing_document.filename = document.filename
+            existing_document.text = document.text
+            existing_document.source_type = document.source_type
+            existing_document.document_key = document_key
+            existing_document.content_hash = content_hash
+            existing_document.metadata = {
+                **document.metadata,
+                "status": "updated",
+            }
 
-        if not success:
-            return 0
+            await existing_document.replace()
+            return 1
 
-        return len(documents)
+        mongo_document = MongoDocument(
+            filename=document.filename,
+            text=document.text,
+            source_type=document.source_type,
+            document_key=document_key,
+            content_hash=content_hash,
+            metadata={
+                **document.metadata,
+                "status": "created",
+            },
+        )
+
+        await mongo_document.save()
+
+        logger.success("Saved new document: {}", document.filename)
+
+        return 1
+
+    def _build_document_key(self, document: Document) -> str:
+        return f"{document.filename}:{document.source_type}"
+
+    def _build_content_hash(self, text: str) -> str:
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()

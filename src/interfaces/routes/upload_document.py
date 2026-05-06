@@ -1,14 +1,14 @@
 from fastapi import APIRouter, File, UploadFile
 from typing import List
-from settings import settings
-import os, shutil, tempfile
+from pathlib import Path
+import os
+import tempfile
 
-from application.chunking import RecursiveTextChunker
-from application.ingest import DocumentIngestor
-from infrastructure.repositories.mongo_chunk_repository import MongoChunkRepository
 from infrastructure.repositories.mongo_document_repository import MongoDocumentRepository
 from infrastructure.readers.pdf_reader import PDFReader
 from infrastructure.readers.txt_reader import TXTReader
+from infrastructure.readers.jsonl_reader import JSONLReader
+from application.ingest_document_to_jsonl import DocumentIngestorToJSONL
 
 
 router = APIRouter(
@@ -19,17 +19,19 @@ router = APIRouter(
 
 
 @router.post("/upload")
-async def upload_file(files: List[UploadFile]):
+async def upload_file(files: List[UploadFile] = File(...)):
     results = []
 
     for file in files:
-        suffix = os.path.splitext(file.filename)[1].lower()
+        original_filename = file.filename
+        file_stem = Path(original_filename).stem
+        suffix = Path(original_filename).suffix.lower()
 
-        if suffix not in [".pdf", ".txt"]:
+        if suffix not in [".pdf", ".txt", ".jsonl"]:
             results.append({
-                "filename": file.filename,
+                "filename": original_filename,
                 "status": "error",
-                "message": "Only PDF and TXT files are supported"
+                "message": "Only PDF, TXT, and JSONL files are supported"
             })
             continue
 
@@ -37,32 +39,48 @@ async def upload_file(files: List[UploadFile]):
 
         try:
             with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-                shutil.copyfileobj(file.file, tmp)
+                content = await file.read()
+                tmp.write(content)
                 file_path = tmp.name
 
             if suffix == ".pdf":
                 reader = PDFReader()
                 source_type = "pdf"
-            else:
+                output_path = f"./data/inputs/{file_stem}.jsonl"
+
+            elif suffix == ".txt":
                 reader = TXTReader()
                 source_type = "txt"
+                output_path = f"./data/inputs/{file_stem}.jsonl"
 
-            ingestor = DocumentIngestor(
+            elif suffix == ".jsonl":
+                reader = JSONLReader()
+                source_type = "jsonl"
+
+                # If your JSONLReader only copies JSONL files to a directory,
+                # output_path should be a directory, not a file path.
+                output_path = "./data/inputs"
+
+            ingestor = DocumentIngestorToJSONL(
                 reader=reader,
                 repository=MongoDocumentRepository(),
             )
 
-            result = await ingestor.ingest_to_jsonl(
+            result = await ingestor.ingest(
                 source=file_path,
-                filename=file.filename,
+                filename=file_stem,
                 source_type=source_type,
-                output_path=f"./data/inputs/{file.filename}.jsonl"
+                output_path=output_path,
             )
 
             results.append(result)
 
         except Exception as e:
-            results.append(result)
+            results.append({
+                "filename": original_filename,
+                "status": "error",
+                "message": str(e),
+            })
 
         finally:
             if file_path and os.path.exists(file_path):
@@ -70,5 +88,5 @@ async def upload_file(files: List[UploadFile]):
 
     return {
         "total_files": len(files),
-        "results": results
+        "results": results,
     }
