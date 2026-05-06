@@ -1,3 +1,5 @@
+import hashlib
+
 from loguru import logger
 
 from domain.repositories.ports import ChunkRepository
@@ -11,20 +13,73 @@ class MongoChunkRepository(ChunkRepository):
             logger.warning("No chunks to save")
             return 0
 
-        documents = [
-            MongoChunk(
+        saved_count = 0
+
+        for chunk in chunks:
+            chunk_key = self._build_chunk_key(chunk)
+            content_hash = self._build_content_hash(chunk.text)
+
+            existing_chunk = await MongoChunk.find(
+                chunk_key=chunk_key
+            )
+
+            if existing_chunk:
+                if existing_chunk.content_hash == content_hash:
+                    logger.info(
+                        "Chunk already exists and is unchanged: {} - chunk {}",
+                        chunk.filename,
+                        chunk.chunk_index,
+                    )
+                    continue
+
+                logger.info(
+                    "Chunk exists but changed. Overwriting: {} - chunk {}",
+                    chunk.filename,
+                    chunk.chunk_index,
+                )
+
+                existing_chunk.document_id = chunk.document_id
+                existing_chunk.filename = chunk.filename
+                existing_chunk.text = chunk.text
+                existing_chunk.chunk_index = chunk.chunk_index
+                existing_chunk.chunk_key = chunk_key
+                existing_chunk.content_hash = content_hash
+                existing_chunk.metadata = {
+                    **chunk.metadata,
+                    "status": "updated",
+                }
+
+                await existing_chunk.replace()
+                saved_count += 1
+                continue
+
+            mongo_chunk = MongoChunk(
                 document_id=chunk.document_id,
                 filename=chunk.filename,
                 text=chunk.text,
                 chunk_index=chunk.chunk_index,
-                metadata=chunk.metadata,
+                chunk_key=chunk_key,
+                content_hash=content_hash,
+                metadata={
+                    **chunk.metadata,
+                    "status": "created",
+                },
             )
-            for chunk in chunks
-        ]
 
-        success = await MongoChunk.bulk_insert(documents)
+            await mongo_chunk.save()
 
-        if not success:
-            return 0
+            logger.success(
+                "Saved new chunk: {} - chunk {}",
+                chunk.filename,
+                chunk.chunk_index,
+            )
 
-        return len(documents)
+            saved_count += 1
+
+        return saved_count
+
+    def _build_chunk_key(self, chunk: Chunk) -> str:
+        return f"{chunk.document_id}:{chunk.chunk_index}"
+
+    def _build_content_hash(self, text: str) -> str:
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()

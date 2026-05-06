@@ -10,7 +10,7 @@ st.write("Upload multiple files to FastAPI")
 # Allow multiple file uploads
 files = st.file_uploader(
     "Choose files", 
-    type=["pdf", "jpg", "png", "txt", "docx"], 
+    type=["pdf","txt","jsonl"],
     accept_multiple_files=True
 )
 

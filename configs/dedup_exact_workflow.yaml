@@ -1,0 +1,34 @@
+exact_workflow:
+  _target_: nemo_curator.stages.deduplication.exact.workflow.ExactDeduplicationWorkflow
+
+  input_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs
+  output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_dedup
+  input_filetype: jsonl
+
+  text_field: text
+
+  assign_id: true
+  id_field: null
+
+  perform_removal: false
+  input_blocksize: 2GiB
+
+
+remove_exact_workflow:
+  _target_: nemo_curator.stages.text.deduplication.removal_workflow.TextDuplicatesRemovalWorkflow
+
+  input_path: /mnt/d/workspace/enterprise_ai/Islah/data/inputs
+  input_filetype: jsonl
+
+  ids_to_remove_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_dedup/ExactDuplicateIds
+
+  output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_clean_jsonl
+  output_filetype: jsonl
+  output_file_extension: .jsonl
+  output_mode: overwrite
+
+  input_id_field: _curator_dedup_id
+  ids_to_remove_duplicate_id_field: _curator_dedup_id
+
+  id_generator_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_dedup/exact_id_generator.json
+

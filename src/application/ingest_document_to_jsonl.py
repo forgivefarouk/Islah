@@ -5,20 +5,13 @@ from uuid import uuid4
 from loguru import logger
 
 from domain.entities.document import Document
-from domain.repositories.ports import DocumentRepository, DocumentReader
+from domain.repositories.ports import DocumentRepository, DocumentReader, ChunkRepository
+from domain.services.ingestor import DocumentIngestorToJSONLPort
 
 
-class Ingestor(ABC):
-    @abstractmethod
-    async def ingest(self, source: str, filename: str, source_type: str) -> dict[str, Any]:
-        pass
-
-    @abstractmethod
-    async def ingest_to_jsonl(self,source: str,filename: str,source_type: str,output_path: str,) -> dict[str, Any]:
-        pass
 
 
-class DocumentIngestor(Ingestor):
+class DocumentIngestorToJSONL(DocumentIngestorToJSONLPort):
     def __init__(
         self,
         reader: DocumentReader,
@@ -27,49 +20,8 @@ class DocumentIngestor(Ingestor):
         self.reader = reader
         self.repository = repository
 
-    async def ingest(self, source: str, filename: str, source_type: str) -> dict[str, Any]:
-        logger.info("Start ingesting: {}", filename)
 
-        try:
-            document = await self.reader.read(source, filename, source_type)
-
-            if document.is_empty():
-                logger.warning("Document is empty: {}", filename)
-                return {
-                    "status": "empty",
-                    "filename": filename,
-                    "source_type": source_type,
-                }
-
-
-            saved_count = await self.repository.save_document(document)
-
-            logger.success(
-                "Finished ingesting {} → {} documents saved",
-                filename,
-                saved_count,
-            )
-
-            return {
-                "status": "success",
-                "document_id": str(document.id),
-                "filename": document.filename,
-                "source_type": document.source_type,
-                "text_length": document.text_length(),
-                "saved_documents": saved_count,
-            }
-
-        except Exception as error:
-            logger.exception("Failed ingesting {}", filename)
-
-            return {
-                "status": "error",
-                "filename": filename,
-                "source_type": source_type,
-                "error": str(error),
-            }
-
-    async def ingest_to_jsonl(
+    async def ingest(
         self,
         source: str,
         filename: str,
@@ -104,10 +56,9 @@ class DocumentIngestor(Ingestor):
             document_record = Document(
                 id=document_id,
                 filename=filename,
-                text="",  # Full text is not stored here; JSONL file contains the text.
+                text="",
                 source_type=source_type,
                 metadata={
-                    "source": source,
                     "status": "extracted",
                     "extracted_jsonl_path": saved_path,
                     "storage_type": "jsonl",
@@ -140,3 +91,9 @@ class DocumentIngestor(Ingestor):
                 "source_type": source_type,
                 "error": str(error),
             }
+
+
+
+
+
+

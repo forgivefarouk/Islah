@@ -58,7 +58,6 @@ class PDFReader(DocumentReader):
                 text=text,
                 source_type=source_type,
                 metadata={
-                    "source": source,
                     "reader": "pypdf",
                     "total_pages": total_pages,
                     "extracted_pages": len(pages_text),
@@ -79,7 +78,6 @@ class PDFReader(DocumentReader):
                 text="",
                 source_type=source_type,
                 metadata={
-                    "source": source,
                     "reader": "pypdf",
                     "error": str(error),
                 },
@@ -135,7 +133,6 @@ class PDFReader(DocumentReader):
                         source_type=source_type,
                         metadata={
                             "document_id": parent_document_id,
-                            "source": source,
                             "reader": "pypdf",
                             "page": page_number,
                             "total_pages": total_pages,
