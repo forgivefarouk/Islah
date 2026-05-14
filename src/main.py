@@ -5,7 +5,7 @@ import tempfile
 from fastapi import FastAPI, UploadFile, File, Request
 from contextlib import asynccontextmanager
 from infrastructure.logging import setup_logger
-from infrastructure.db.mongo import mongo
+from infrastructure.db.mongo.mongo import mongo
 from interfaces.routes.base import router as base_router
 from interfaces.routes.upload_document import router as upload_router
 from interfaces.routes.cleaning_pipeline import router as cleaning_pipeline

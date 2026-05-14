@@ -9,8 +9,9 @@ from application.cleaning_pipeline import run_cleaning_pipeline
 from infrastructure.config.hydra_loader import load_hydra_config
 from infrastructure.readers.jsonl_reader import JSONLReader
 from application.chunking import RecursiveTextChunker
-from infrastructure.repositories.mongo_chunk_repository import MongoChunkRepository
+from infrastructure.db.mongo.repositories.mongo_chunk_repository import MongoChunkRepository
 from application.ingest_chunk import ChunkIngestor
+from application.pipelines.run_cleaning_pipeline import CleaningPipeline
 
 
 router = APIRouter(
@@ -39,25 +40,18 @@ async def run_cleaning_pipeline_route(
             OmegaConf.to_yaml(cfg),
         )
 
-        await run_cleaning_pipeline(cfg)
+        repsitory = MongoChunkRepository()
+        pipeline = CleaningPipeline(
+            run_cleaning_pipeline=run_cleaning_pipeline,
+            reader=JSONLReader(),
+            Chunker=RecursiveTextChunker(chunk_size=1000, chunk_overlap=0),
+            repository=repsitory,
+            ingestor=ChunkIngestor(repository=repsitory),
+        )
 
-        dataset = JSONLReader().to_dataset(cfg.pipeline.output_path)
 
-        # chunk it
-        _, chunks = RecursiveTextChunker(chunk_size=1024, chunk_overlap=0).chunk_dataset(dataset)
-
-        logger.info(f"Generated {len(chunks)} chunks from cleaned dataset")
-
-        #save chunks in database
-        ingestor = ChunkIngestor(repository=MongoChunkRepository())
-        await ingestor.ingest(chunks)
-        
-        logger.info(f"Ingested {len(chunks)} chunks into the database")
-
-        return {
-            "status": "success",
-            "message": "Deduplication + cleaning pipeline finished successfully",
-        }
+        result = await pipeline.run(cfg)
+        return result
 
     except Exception as exc:
         logger.exception("Deduplication + cleaning pipeline failed")

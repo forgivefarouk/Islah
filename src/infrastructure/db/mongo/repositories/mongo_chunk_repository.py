@@ -2,9 +2,9 @@ import hashlib
 
 from loguru import logger
 
-from domain.repositories.ports import ChunkRepository
+from application.ports.repositories import ChunkRepository
 from domain.entities.chunk import Chunk
-from infrastructure.db.chunk_document import MongoChunk
+from infrastructure.db.mongo.models.chunk import MongoChunk
 
 
 class MongoChunkRepository(ChunkRepository):
@@ -83,3 +83,17 @@ class MongoChunkRepository(ChunkRepository):
 
     def _build_content_hash(self, text: str) -> str:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+    async def get_chunks(self) -> list[Chunk]:
+        mongo_chunks = await MongoChunk.find_all().to_list()
+        return [
+            Chunk(
+                document_id=mongo_chunk.document_id,
+                filename=mongo_chunk.filename,
+                text=mongo_chunk.text,
+                chunk_index=mongo_chunk.chunk_index,
+                metadata=mongo_chunk.metadata,
+            )
+            for mongo_chunk in mongo_chunks
+        ]

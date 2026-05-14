@@ -6,7 +6,7 @@ from loguru import logger
 from pypdf import PdfReader
 
 from domain.entities.document import Document
-from domain.repositories.ports import DocumentReader
+from application.ports.reader import DocumentReader
 from uuid import uuid4
 
 class PDFReader(DocumentReader):

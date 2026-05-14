@@ -5,8 +5,9 @@ from uuid import uuid4
 from loguru import logger
 
 from domain.entities.document import Document
-from domain.repositories.ports import DocumentRepository, DocumentReader, ChunkRepository
-from domain.services.ingestor import DocumentIngestorToJSONLPort
+from application.ports.repositories import ChunkRepository , DocumentRepository
+from application.ports.ingestor import DocumentIngestorToJSONLPort
+from application.ports.reader import DocumentReader
 
 
 

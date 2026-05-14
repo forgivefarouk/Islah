@@ -5,8 +5,7 @@ from uuid import uuid4
 from loguru import logger
 
 from domain.entities.document import Document
-from domain.repositories.ports import DocumentReader
-
+from application.ports.reader import DocumentReader
 
 class TXTReader(DocumentReader):
     async def read(

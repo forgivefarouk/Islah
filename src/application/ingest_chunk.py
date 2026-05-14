@@ -1,6 +1,7 @@
 
-from domain.services.ingestor import ChunkIngestorPort
-from domain.repositories.ports import ChunkRepository
+from application.ports.repositories import ChunkRepository
+from application.ports.ingestor import ChunkIngestorPort
+
 from loguru import logger
 from typing import Any
 from abc import ABC, abstractmethod
