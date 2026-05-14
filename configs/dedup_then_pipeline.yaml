@@ -6,6 +6,31 @@ custom_modifiers:
     remove_full_document: true
     remove_index_lines_from_mixed_text: true
 
+  normalize_pdf_artifacts:
+    _target_: src.infrastructure.nemo_curator.modifiers.normalize_pdf_artifacts_modifier.NormalizePdfArtifactsModifier
+
+  pii_redactor:
+    _target_: nemo_curator.modifiers.pii_modifier.PiiModifier
+    batch_size: 2000
+    language: en
+    supported_entities:
+      - PERSON
+      - EMAIL_ADDRESS
+      - PHONE_NUMBER
+      - ADDRESS
+      - IP_ADDRESS
+      - CREDIT_CARD
+      - US_SSN
+      - US_PASSPORT
+      - US_DRIVER_LICENSE
+      - DATE_TIME
+      - LOCATION
+      - URL
+    anonymize_action: replace
+
+
+
+
 dedup:
   exact_workflow:
     _target_: nemo_curator.stages.deduplication.exact.workflow.ExactDeduplicationWorkflow
@@ -57,9 +82,28 @@ pipeline:
       _args_:
         - ${custom_modifiers.remove_book_index}
         
+
     - _target_: nemo_curator.stages.text.modules.Modify
       _args_:
         - _target_: nemo_curator.stages.text.modifiers.UnicodeReformatter
+          unescape_html: auto
+          remove_terminal_escapes: true
+          fix_encoding: true
+          restore_byte_a0: true
+          replace_lossy_sequences: true
+          decode_inconsistent_utf8: true
+          fix_c1_controls: true
+          fix_latin_ligatures: true
+          fix_character_width: true
+          uncurl_quotes: true
+          fix_line_breaks: true
+          fix_surrogates: true
+          remove_control_chars: true
+          normalization: NFKC
+          max_decode_length: 1000000
+          explain: false
+
+
 
     - _target_: nemo_curator.stages.text.modules.Modify
       _args_:
@@ -68,6 +112,14 @@ pipeline:
     - _target_: nemo_curator.stages.text.modules.Modify
       _args_:
         - _target_: nemo_curator.stages.text.modifiers.UrlRemover
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - ${custom_modifiers.normalize_pdf_artifacts}
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - ${custom_modifiers.pii_redactor}
 
     - _target_: nemo_curator.stages.text.modules.ScoreFilter
       filter_obj:

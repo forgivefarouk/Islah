@@ -6,7 +6,7 @@ from loguru import logger
 from pydantic import UUID4, BaseModel, Field
 from pymongo import errors
 
-from infrastructure.db.mongo import mongo
+from infrastructure.db.mongo.mongo import mongo
 
 
 T = TypeVar("T", bound="NoSQLBaseDocument")
@@ -133,4 +133,23 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
 
         except errors.OperationFailure:
             logger.exception("Failed to retrieve documents")
+            return []
+
+
+    @classmethod
+    async def find_all(cls: Type[T], limit: int | None = None) -> list[T]:
+        collection = cls.get_collection()
+
+        try:
+            cursor = collection.find({})
+
+            if limit is not None:
+                cursor = cursor.limit(limit)
+
+            instances = await cursor.to_list(length=limit)
+
+            return [cls.from_mongo(instance) for instance in instances]
+
+        except errors.OperationFailure:
+            logger.exception("Failed to retrieve all documents: {}", cls.__name__)
             return []

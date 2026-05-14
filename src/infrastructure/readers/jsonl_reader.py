@@ -5,8 +5,7 @@ from loguru import logger
 from datasets import Dataset
 
 from domain.entities.document import Document
-from domain.repositories.ports import DocumentReader
-
+from application.ports.reader import DocumentReader
 
 class JSONLReader(DocumentReader):
     async def read(

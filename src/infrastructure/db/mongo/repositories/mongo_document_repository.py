@@ -2,9 +2,9 @@ import hashlib
 
 from loguru import logger
 
-from domain.repositories.ports import DocumentRepository
+from application.ports.repositories import DocumentRepository
 from domain.entities.document import Document
-from infrastructure.db.chunk_document import MongoDocument
+from infrastructure.db.mongo.models.document import MongoDocument
 
 
 class MongoDocumentRepository(DocumentRepository):
@@ -69,3 +69,16 @@ class MongoDocumentRepository(DocumentRepository):
 
     def _build_content_hash(self, text: str) -> str:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+    async def get_documents(self) -> list[Document]:
+        mongo_documents = await MongoDocument.find_all().to_list()
+        return [
+            Document(
+                filename=md.filename,
+                text=md.text,
+                source_type=md.source_type,
+                metadata=md.metadata,
+            )
+            for md in mongo_documents
+        ]
