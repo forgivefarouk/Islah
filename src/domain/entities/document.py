@@ -9,7 +9,7 @@ class Document:
     filename: str
     text: str
     id: str = field(default_factory=lambda: str(uuid4()))
-    source_type: Literal['pdf', 'txt', 'docx', 'html'] = 'txt'
+    source_type: Literal['pdf', 'txt', 'docx', 'html', 'jsonl'] = 'pdf'
     metadata: dict[str, Any] = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.utcnow)
 

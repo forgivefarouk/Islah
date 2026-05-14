@@ -1,0 +1,18 @@
+{
+	"ulid": "01KQWKWPKCTG9WEV43SQSXNGPG",
+	"minTime": 1777992148944,
+	"maxTime": 1777996800000,
+	"stats": {
+		"numSamples": 730184,
+		"numFloatSamples": 730184,
+		"numSeries": 2576,
+		"numChunks": 5757
+	},
+	"compaction": {
+		"level": 1,
+		"sources": [
+			"01KQWKWPKCTG9WEV43SQSXNGPG"
+		]
+	},
+	"version": 1
+}

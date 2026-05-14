@@ -1,0 +1,134 @@
+custom_modifiers:
+  remove_book_index:
+    _target_: src.infrastructure.nemo_curator.modifiers.remove_book_index_modifier.RemoveBookIndexModifier
+    min_index_lines: 3
+    min_index_ratio: 0.45
+    remove_full_document: true
+    remove_index_lines_from_mixed_text: true
+
+  normalize_pdf_artifacts:
+    _target_: src.infrastructure.nemo_curator.modifiers.normalize_pdf_artifacts_modifier.NormalizePdfArtifactsModifier
+
+  pii_redactor:
+    _target_: nemo_curator.modifiers.pii_modifier.PiiModifier
+    batch_size: 2000
+    language: en
+    supported_entities:
+      - PERSON
+      - EMAIL_ADDRESS
+      - PHONE_NUMBER
+      - ADDRESS
+      - IP_ADDRESS
+      - CREDIT_CARD
+      - US_SSN
+      - US_PASSPORT
+      - US_DRIVER_LICENSE
+      - DATE_TIME
+      - LOCATION
+      - URL
+    anonymize_action: replace
+
+
+
+
+dedup:
+  exact_workflow:
+    _target_: nemo_curator.stages.deduplication.exact.workflow.ExactDeduplicationWorkflow
+
+    input_path: /mnt/d/workspace/enterprise_ai/Islah/data/inputs
+    output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_dedup
+    input_filetype: jsonl
+
+    text_field: text
+
+    assign_id: false
+    id_field: id
+
+    perform_removal: false
+    input_blocksize: 8GiB
+
+  remove_exact_workflow:
+    _target_: nemo_curator.stages.text.deduplication.removal_workflow.TextDuplicatesRemovalWorkflow
+
+    input_path: /mnt/d/workspace/enterprise_ai/Islah/data/inputs
+    input_filetype: jsonl
+
+    ids_to_remove_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_dedup/ExactDuplicateIds
+
+    output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_clean_jsonl
+    output_filetype: jsonl
+    output_file_extension: .jsonl
+    output_mode: overwrite
+
+    input_id_field: id
+    ids_to_remove_duplicate_id_field: id
+
+
+pipeline:
+  name: jsonl_data_processing
+
+  input_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_clean_jsonl/*.jsonl
+  output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/curated_jsonl
+  text_field: text
+
+  stages:
+    - _target_: nemo_curator.stages.text.io.reader.JsonlReader
+      file_paths: ${pipeline.input_path}
+      files_per_partition: 2
+      fields: null
+
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - ${custom_modifiers.remove_book_index}
+        
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - _target_: nemo_curator.stages.text.modifiers.UnicodeReformatter
+          unescape_html: auto
+          remove_terminal_escapes: true
+          fix_encoding: true
+          restore_byte_a0: true
+          replace_lossy_sequences: true
+          decode_inconsistent_utf8: true
+          fix_c1_controls: true
+          fix_latin_ligatures: true
+          fix_character_width: true
+          uncurl_quotes: true
+          fix_line_breaks: true
+          fix_surrogates: true
+          remove_control_chars: true
+          normalization: NFKC
+          max_decode_length: 1000000
+          explain: false
+
+
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - _target_: nemo_curator.stages.text.modifiers.NewlineNormalizer
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - _target_: nemo_curator.stages.text.modifiers.UrlRemover
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - ${custom_modifiers.normalize_pdf_artifacts}
+
+    - _target_: nemo_curator.stages.text.modules.Modify
+      _args_:
+        - ${custom_modifiers.pii_redactor}
+
+    - _target_: nemo_curator.stages.text.modules.ScoreFilter
+      filter_obj:
+        _target_: nemo_curator.stages.text.filters.WordCountFilter
+        min_words: 50
+        max_words: 100000
+      text_field: ${pipeline.text_field}
+      score_field: word_count
+
+    - _target_: nemo_curator.stages.text.io.writer.JsonlWriter
+      path: ${pipeline.output_path}
+      mode: overwrite
