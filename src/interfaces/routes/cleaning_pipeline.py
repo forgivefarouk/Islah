@@ -25,37 +25,46 @@ class CleaningPipelineRequest(BaseModel):
     overrides: list[str] = Field(default_factory=list)
 
 
-@router.post("/cleaning_pipeline")
+@router.post("/projects/{project_id}/cleaning_pipeline")
 async def run_cleaning_pipeline_route(
+    project_id: str,
     request: CleaningPipelineRequest,
 ) -> dict[str, Any]:
     try:
         cfg = load_hydra_config(
             config_name=request.config_name,
+            project_id=project_id,
             overrides=request.overrides,
         )
 
         logger.info(
-            "Loaded Hydra config:\n{}",
+            "Loaded Hydra config for project_id={}:\n{}",
+            project_id,
             OmegaConf.to_yaml(cfg),
         )
 
-        repsitory = MongoChunkRepository()
+        repository = MongoChunkRepository(project_id=project_id)
+
         pipeline = CleaningPipeline(
             run_cleaning_pipeline=run_cleaning_pipeline,
             reader=JSONLReader(),
-            Chunker=RecursiveTextChunker(chunk_size=1000, chunk_overlap=0),
-            repository=repsitory,
-            ingestor=ChunkIngestor(repository=repsitory),
+            chunker=RecursiveTextChunker(chunk_size=1000, chunk_overlap=0),
+            repository=repository,
+            ingestor=ChunkIngestor(repository=repository),
         )
 
+        result = await pipeline.run(
+            cfg=cfg,
+            project_id=project_id,
+        )
 
-        result = await pipeline.run(cfg)
         return result
 
     except Exception as exc:
-        logger.exception("Deduplication + cleaning pipeline failed")
-
+        logger.exception(
+            "Deduplication + cleaning pipeline failed for project_id={}",
+            project_id,
+        )
         raise HTTPException(
             status_code=500,
             detail=f"Deduplication + cleaning pipeline failed: {exc}",

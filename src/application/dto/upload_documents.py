@@ -6,6 +6,7 @@ from typing import Any
 class UploadedFileInput:
     filename: str
     content: bytes
+    project_id: str
 
 
 @dataclass(frozen=True)
@@ -19,4 +20,5 @@ class FileUploadResult:
 @dataclass(frozen=True)
 class UploadDocumentsResponse:
     total_files: int
+    project_id: str
     results: list[FileUploadResult]

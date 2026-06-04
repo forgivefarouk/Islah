@@ -1,25 +1,24 @@
-
+from pymongo import ASCENDING, IndexModel
 
 from infrastructure.db.nosql import NoSQLBaseDocument
-from pymongo import IndexModel, ASCENDING
-
-
 
 
 class MongoChunk(NoSQLBaseDocument):
+    project_id: str
     document_id: str
     filename: str
     text: str
     chunk_index: int
     metadata: dict = {}
-    chunk_key: str  # Unique key to identify chunk (e.g., document_id + chunk_index)
-    content_hash: str  # Hash of the chunk text for change detection
+    chunk_key: str
+    content_hash: str
 
     class Settings:
         name = "chunks"
         indexes = [
             IndexModel(
-                [("chunk_key", ASCENDING)],
+                [("project_id", ASCENDING), ("chunk_key", ASCENDING)],
                 unique=True,
-            )
+            ),
+            IndexModel([("project_id", ASCENDING), ("document_id", ASCENDING)]),
         ]

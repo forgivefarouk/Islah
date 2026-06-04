@@ -1,3 +1,23 @@
+run_cleaning: true
+
+runtime:
+  project_id: null
+  base_data_dir: /mnt/d/workspace/enterprise_ai/Islah/data
+
+
+paths:
+  input_dir: ${runtime.base_data_dir}/inputs/${runtime.project_id}
+  output_dir: ${runtime.base_data_dir}/outputs/${runtime.project_id}
+
+  exact_dedup_dir: ${paths.output_dir}/exact_dedup
+  exact_clean_jsonl_dir: ${paths.output_dir}/exact_clean_jsonl
+  exact_clean_jsonl_sharded_dir: ${paths.output_dir}/exact_clean_jsonl_sharded
+  curated_jsonl_dir: ${paths.output_dir}/curated_jsonl
+
+
+
+
+
 custom_modifiers:
   remove_book_index:
     _target_: src.infrastructure.nemo_curator.modifiers.remove_book_index_modifier.RemoveBookIndexModifier
@@ -9,34 +29,29 @@ custom_modifiers:
   normalize_pdf_artifacts:
     _target_: src.infrastructure.nemo_curator.modifiers.normalize_pdf_artifacts_modifier.NormalizePdfArtifactsModifier
 
-  pii_redactor:
-    _target_: nemo_curator.modifiers.pii_modifier.PiiModifier
-    batch_size: 2000
-    language: en
-    supported_entities:
-      - PERSON
-      - EMAIL_ADDRESS
-      - PHONE_NUMBER
-      - ADDRESS
-      - IP_ADDRESS
-      - CREDIT_CARD
-      - US_SSN
-      - US_PASSPORT
-      - US_DRIVER_LICENSE
-      - DATE_TIME
-      - LOCATION
-      - URL
-    anonymize_action: replace
-
-
-
+  # pii_redactor:
+  #   _target_: src.infrastructure.nemo_curator.modifiers.pii_redactor_modifier.PiiRedactorModifier
+  #   language: en
+  #   supported_entities:
+  #     - PERSON
+  #     - EMAIL_ADDRESS
+  #     - PHONE_NUMBER
+  #     - ADDRESS
+  #     - IP_ADDRESS
+  #     - CREDIT_CARD
+  #     - US_SSN
+  #     - DATE_TIME
+  #     - LOCATION
+  #     - URL
+  #   anonymize_action: replace
+  #   replacement_template: "<PII>"
 
 dedup:
   exact_workflow:
     _target_: nemo_curator.stages.deduplication.exact.workflow.ExactDeduplicationWorkflow
 
-    input_path: /mnt/d/workspace/enterprise_ai/Islah/data/inputs
-    output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_dedup
+    input_path: ${paths.input_dir}
+    output_path: ${paths.exact_dedup_dir}
     input_filetype: jsonl
 
     text_field: text
@@ -50,12 +65,12 @@ dedup:
   remove_exact_workflow:
     _target_: nemo_curator.stages.text.deduplication.removal_workflow.TextDuplicatesRemovalWorkflow
 
-    input_path: /mnt/d/workspace/enterprise_ai/Islah/data/inputs
+    input_path: ${paths.input_dir}
     input_filetype: jsonl
 
-    ids_to_remove_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_dedup/ExactDuplicateIds
+    ids_to_remove_path: ${paths.exact_dedup_dir}/ExactDuplicateIds
 
-    output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_clean_jsonl
+    output_path: ${paths.exact_clean_jsonl_dir}
     output_filetype: jsonl
     output_file_extension: .jsonl
     output_mode: overwrite
@@ -64,24 +79,28 @@ dedup:
     ids_to_remove_duplicate_id_field: id
 
 
+
 pipeline:
   name: jsonl_data_processing
 
-  input_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/exact_clean_jsonl/*.jsonl
-  output_path: /mnt/d/workspace/enterprise_ai/Islah/data/outputs/curated_jsonl
+  shard_lines_per_file: 1000
+
+  input_path: ${paths.exact_clean_jsonl_sharded_dir}/*.jsonl
+  output_path: ${paths.curated_jsonl_dir}
   text_field: text
 
+
   stages:
+
     - _target_: nemo_curator.stages.text.io.reader.JsonlReader
       file_paths: ${pipeline.input_path}
-      files_per_partition: 2
+      files_per_partition: 1
       fields: null
 
 
     - _target_: nemo_curator.stages.text.modules.Modify
       _args_:
         - ${custom_modifiers.remove_book_index}
-        
 
     - _target_: nemo_curator.stages.text.modules.Modify
       _args_:
@@ -103,8 +122,6 @@ pipeline:
           max_decode_length: 1000000
           explain: false
 
-
-
     - _target_: nemo_curator.stages.text.modules.Modify
       _args_:
         - _target_: nemo_curator.stages.text.modifiers.NewlineNormalizer
@@ -117,9 +134,9 @@ pipeline:
       _args_:
         - ${custom_modifiers.normalize_pdf_artifacts}
 
-    - _target_: nemo_curator.stages.text.modules.Modify
-      _args_:
-        - ${custom_modifiers.pii_redactor}
+    # - _target_: nemo_curator.stages.text.modules.Modify
+    #   _args_:
+    #     - ${custom_modifiers.pii_redactor}
 
     - _target_: nemo_curator.stages.text.modules.ScoreFilter
       filter_obj:

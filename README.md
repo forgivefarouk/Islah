@@ -70,14 +70,53 @@ docker compose up -d
 
 Or
 
-.venv/bin/python -m uvicorn src.main:app --reload --app-dir src
+.venv/bin/python -m uvicorn src.main:app --app-dir src --workers 1
 ```
 
 ### 5. To start RAY server
 ```bash
- RAY_MAX_LIMIT_FROM_API_SERVER=50000 .venv/bin/ray start --head   --node-ip-address=0.0.0.0   --port=6379   --dashboard-host=0.0.0.0   --dashboard-port=8265   --num-cpus=18   --num-gpus=1   --disable-usage-stats   --object-store-memory=1000000000
+ RAY_MAX_LIMIT_FROM_API_SERVER=50000 .venv/bin/ray start --head   --node-ip-address=0.0.0.0   --port=6379   --dashboard-host=0.0.0.0   --dashboard-port=8265   --num-cpus=18   --num-gpus=1   --disable-usage-stats   --object-store-memory=4000000000
 
  
+ray stop --force
+rm -rf /tmp/ray
+
+
+export RAY_NODE_IP=$(hostname -I | awk '{print $1}')
+export RAY_ADDRESS=$RAY_NODE_IP:6379
+
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export TOKENIZERS_PARALLELISM=false
+
+echo $RAY_ADDRESS
+
+RAY_MAX_LIMIT_FROM_API_SERVER=50000 .venv/bin/ray start --head \
+  --node-ip-address=$RAY_NODE_IP \
+  --port=6379 \
+  --dashboard-host=0.0.0.0 \
+  --dashboard-port=8265 \
+  --num-cpus=6 \
+  --num-gpus=1 \
+  --object-store-memory=2000000000 \
+  --disable-usage-stats
+
+
+export RAY_EXPERIMENTAL_NOSET_CUDA_VISIBLE_DEVICES=1
+export RAY_MAX_LIMIT_FROM_API_SERVER=40000
+export RAY_MAX_LIMIT_FROM_DATA_SOURCE=40000
+
+.venv/bin/ray start --head \
+  --node-ip-address=127.0.0.1 \
+  --port=6379 \
+  --dashboard-host=127.0.0.1 \
+  --dashboard-port=8265 \
+  --num-cpus=8 \
+  --num-gpus=1 \
+  --object-store-memory=4000000000 \
+  --disable-usage-stats
+
+
  and 
 
 

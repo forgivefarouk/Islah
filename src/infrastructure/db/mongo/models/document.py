@@ -1,23 +1,23 @@
-from infrastructure.db.nosql import NoSQLBaseDocument
-from pymongo import IndexModel, ASCENDING
+from pymongo import ASCENDING, IndexModel
 
+from infrastructure.db.nosql import NoSQLBaseDocument
 
 
 class MongoDocument(NoSQLBaseDocument):
+    project_id: str
     filename: str
     text: str
+    source_type: str
     metadata: dict = {}
-    document_key: str  # Unique key to identify document (e.g., filename + source_type)
-    content_hash: str  # Hash of the document text for change detection
-
+    document_key: str
+    content_hash: str
 
     class Settings:
         name = "documents"
         indexes = [
             IndexModel(
-                [("document_key", ASCENDING)],
+                [("project_id", ASCENDING), ("document_key", ASCENDING)],
                 unique=True,
-            )
+            ),
+            IndexModel([("project_id", ASCENDING)]),
         ]
-
-

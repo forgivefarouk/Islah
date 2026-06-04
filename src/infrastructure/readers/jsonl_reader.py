@@ -151,7 +151,7 @@ class JSONLReader(DocumentReader):
 
         return documents
 
-    def to_dataset(self, source: str | list[str]) -> Dataset:
+    def to_dataset(self, source: str | list[str], project_id: str | None = None) -> Dataset:
         """
         Load one JSONL file, multiple JSONL files, or a directory of JSONL files
         into one Hugging Face Dataset.
@@ -163,6 +163,7 @@ class JSONLReader(DocumentReader):
         return Dataset.from_dict(
             {
                 "id": [item.get("id") for item in records],
+                "project_id": [item.get("project_id", project_id) for item in records],
                 "document_id": [item.get("document_id") for item in records],
                 "filename": [item.get("filename") for item in records],
                 "source_type": [item.get("source_type") for item in records],

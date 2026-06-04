@@ -1,0 +1,251 @@
+{
+  "actual_num_records": 5,
+  "buffer_size": 1000,
+  "column_statistics": [
+    {
+      "column_name": "role",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "You create realistic supervised fine-tuning instruction-answer data."
+          ],
+          "counts": [
+            5
+          ]
+        },
+        "least_common_value": "You create realistic supervised fine-tuning instruction-answer data.",
+        "most_common_value": "You create realistic supervised fine-tuning instruction-answer data."
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 1,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "persona",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "general user",
+            "teacher",
+            "technical expert"
+          ],
+          "counts": [
+            2,
+            2,
+            1
+          ]
+        },
+        "least_common_value": "technical expert",
+        "most_common_value": "general user"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 3,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "task_type",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "extraction",
+            "question_answering",
+            "transformation"
+          ],
+          "counts": [
+            2,
+            2,
+            1
+          ]
+        },
+        "least_common_value": "transformation",
+        "most_common_value": "extraction"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 3,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "difficulty",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "medium",
+            "easy",
+            "hard"
+          ],
+          "counts": [
+            2,
+            2,
+            1
+          ]
+        },
+        "least_common_value": "hard",
+        "most_common_value": "medium"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 3,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "constraints_text",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "- The answer must be valid JSON only.\n- The answer must not use Markdown formatting.",
+            "- The answer must be concise and no more than 80 words.\n- The answer must be valid JSON only.",
+            "- The answer must use exactly 3 bullet points.\n- The answer must use only facts from the input text.",
+            "- The answer must be concise and no more than 80 words."
+          ],
+          "counts": [
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        "least_common_value": "- The answer must be concise and no more than 80 words.",
+        "most_common_value": "- The answer must be valid JSON only.\n- The answer must not use Markdown formatting."
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 4,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "constraints_json",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "{\"ids\": [\"concise\"], \"text\": \"- The answer must be concise and no more than 80 words.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}]}",
+            "{\"ids\": [\"json_only\", \"no_markdown\"], \"text\": \"- The answer must be valid JSON only.\\n- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"json_only\", \"text\": \"The answer must be valid JSON only.\"}, {\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}",
+            "{\"ids\": [\"concise\", \"grounded\"], \"text\": \"- The answer must be concise and no more than 80 words.\\n- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}, {\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}",
+            "{\"ids\": [\"concise\", \"no_markdown\"], \"text\": \"- The answer must be concise and no more than 80 words.\\n- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}, {\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}",
+            "{\"ids\": [\"grounded\"], \"text\": \"- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}"
+          ],
+          "counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "least_common_value": "{\"ids\": [\"grounded\"], \"text\": \"- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}",
+        "most_common_value": "{\"ids\": [\"concise\"], \"text\": \"- The answer must be concise and no more than 80 words.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}]}"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 5,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "output_format",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "{\"type\": \"jsonl\", \"fields\": [\"instruction\", \"answer\"]}"
+          ],
+          "counts": [
+            5
+          ]
+        },
+        "least_common_value": "{\"type\": \"jsonl\", \"fields\": [\"instruction\", \"answer\"]}",
+        "most_common_value": "{\"type\": \"jsonl\", \"fields\": [\"instruction\", \"answer\"]}"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 1,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "instruction",
+      "column_type": "llm-text",
+      "input_tokens_mean": 715.8,
+      "input_tokens_median": 659.0,
+      "input_tokens_stddev": 113.29,
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 5,
+      "output_tokens_mean": 30.0,
+      "output_tokens_median": 25.0,
+      "output_tokens_stddev": 10.46,
+      "pyarrow_dtype": "string",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "answer",
+      "column_type": "llm-text",
+      "input_tokens_mean": 700.0,
+      "input_tokens_median": 645.0,
+      "input_tokens_stddev": 107.62,
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 5,
+      "output_tokens_mean": 39.8,
+      "output_tokens_median": 18.0,
+      "output_tokens_stddev": 53.21,
+      "pyarrow_dtype": "string",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "sft_validation",
+      "column_type": "llm-judge",
+      "input_tokens_mean": 1234.4,
+      "input_tokens_median": 1248.0,
+      "input_tokens_stddev": 93.7,
+      "num_null": 0,
+      "num_records": 5,
+      "num_unique": 5,
+      "output_tokens_mean": 58.0,
+      "output_tokens_median": 54.0,
+      "output_tokens_stddev": 13.4,
+      "pyarrow_dtype": "struct<constraint_compliance: struct<reasoning: string, score: string>>",
+      "simple_dtype": "dict"
+    }
+  ],
+  "config_hash": "sha256:206f8c524def400a4405d5b5d09308ff6be5770297bac918d390bc4de9c865a2",
+  "config_hash_algo": "sha256",
+  "config_hash_version": 1,
+  "dataset_name": "sft_instruction_answer_dataset",
+  "file_paths": {
+    "parquet-files": [
+      "parquet-files/batch_00000.parquet"
+    ]
+  },
+  "num_completed_batches": 1,
+  "original_target_num_records": 5,
+  "target_num_records": 5,
+  "total_num_batches": 1
+}

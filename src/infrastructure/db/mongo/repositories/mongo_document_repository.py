@@ -8,28 +8,33 @@ from infrastructure.db.mongo.models.document import MongoDocument
 
 
 class MongoDocumentRepository(DocumentRepository):
-    async def save_document(self, document: Document) -> int:
-        if not document:
-            logger.warning("No document to save")
-            return 0
+    async def save_document(
+        self,
+        document: Document,
+    ) -> int:
+        if not document.project_id:
+            raise ValueError("project_id is required before saving document")
 
         document_key = self._build_document_key(document)
-        content_hash = self._build_content_hash(document.text)
+        content_hash = self._build_content_hash(document)
 
         existing_document = await MongoDocument.find(
-            document_key=document_key
+            project_id=document.project_id,
+            document_key=document_key,
         )
 
         if existing_document:
             if existing_document.content_hash == content_hash:
                 logger.info(
-                    "Document already exists and is unchanged: {}",
+                    "Document already exists and is unchanged: project_id={} filename={}",
+                    document.project_id,
                     document.filename,
                 )
                 return 0
 
             logger.info(
-                "Document exists but changed. Overwriting: {}",
+                "Document exists but changed. Updating: project_id={} filename={}",
+                document.project_id,
                 document.filename,
             )
 
@@ -40,13 +45,16 @@ class MongoDocumentRepository(DocumentRepository):
             existing_document.content_hash = content_hash
             existing_document.metadata = {
                 **document.metadata,
+                "project_id": document.project_id,
                 "status": "updated",
             }
 
-            await existing_document.replace()
+            await existing_document.save()
             return 1
 
         mongo_document = MongoDocument(
+            id=document.id,
+            project_id=document.project_id,
             filename=document.filename,
             text=document.text,
             source_type=document.source_type,
@@ -54,31 +62,24 @@ class MongoDocumentRepository(DocumentRepository):
             content_hash=content_hash,
             metadata={
                 **document.metadata,
+                "project_id": document.project_id,
                 "status": "created",
             },
         )
 
         await mongo_document.save()
 
-        logger.success("Saved new document: {}", document.filename)
+        logger.success(
+            "Saved document metadata project_id={} filename={}",
+            document.project_id,
+            document.filename,
+        )
 
         return 1
 
     def _build_document_key(self, document: Document) -> str:
-        return f"{document.filename}:{document.source_type}"
+        return f"{document.project_id}:{document.filename}"
 
-    def _build_content_hash(self, text: str) -> str:
-        return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-    async def get_documents(self) -> list[Document]:
-        mongo_documents = await MongoDocument.find_all().to_list()
-        return [
-            Document(
-                filename=md.filename,
-                text=md.text,
-                source_type=md.source_type,
-                metadata=md.metadata,
-            )
-            for md in mongo_documents
-        ]
+    def _build_content_hash(self, document: Document) -> str:
+        raw = f"{document.project_id}:{document.filename}:{document.source_type}:{document.text}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()

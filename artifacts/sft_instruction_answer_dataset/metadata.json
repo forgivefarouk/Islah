@@ -1,0 +1,210 @@
+{
+  "actual_num_records": 2,
+  "buffer_size": 1000,
+  "column_statistics": [
+    {
+      "column_name": "role",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "You create realistic supervised fine-tuning instruction-answer data."
+          ],
+          "counts": [
+            2
+          ]
+        },
+        "least_common_value": "You create realistic supervised fine-tuning instruction-answer data.",
+        "most_common_value": "You create realistic supervised fine-tuning instruction-answer data."
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 1,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "persona",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "customer support agent",
+            "technical expert"
+          ],
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "least_common_value": "technical expert",
+        "most_common_value": "customer support agent"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 2,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "task_type",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "summarization",
+            "question_answering"
+          ],
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "least_common_value": "question_answering",
+        "most_common_value": "summarization"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 2,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "constraints_text",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "- The answer must use exactly 3 bullet points.\n- The answer must use only facts from the input text.",
+            "- The answer must not use Markdown formatting.\n- The answer must use only facts from the input text."
+          ],
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "least_common_value": "- The answer must not use Markdown formatting.\n- The answer must use only facts from the input text.",
+        "most_common_value": "- The answer must use exactly 3 bullet points.\n- The answer must use only facts from the input text."
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 2,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "constraints_json",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "{\"ids\": [\"no_markdown\"], \"text\": \"- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}",
+            "{\"ids\": [\"three_bullets\"], \"text\": \"- The answer must use exactly 3 bullet points.\", \"items\": [{\"id\": \"three_bullets\", \"text\": \"The answer must use exactly 3 bullet points.\"}]}"
+          ],
+          "counts": [
+            1,
+            1
+          ]
+        },
+        "least_common_value": "{\"ids\": [\"three_bullets\"], \"text\": \"- The answer must use exactly 3 bullet points.\", \"items\": [{\"id\": \"three_bullets\", \"text\": \"The answer must use exactly 3 bullet points.\"}]}",
+        "most_common_value": "{\"ids\": [\"no_markdown\"], \"text\": \"- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 2,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "output_format",
+      "column_type": "sampler",
+      "distribution": {
+        "histogram": {
+          "categories": [
+            "{\"type\": \"jsonl\", \"fields\": [\"instruction\", \"answer\"]}"
+          ],
+          "counts": [
+            2
+          ]
+        },
+        "least_common_value": "{\"type\": \"jsonl\", \"fields\": [\"instruction\", \"answer\"]}",
+        "most_common_value": "{\"type\": \"jsonl\", \"fields\": [\"instruction\", \"answer\"]}"
+      },
+      "distribution_type": "categorical",
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 1,
+      "pyarrow_dtype": "string",
+      "sampler_type": "category",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "instruction",
+      "column_type": "llm-text",
+      "input_tokens_mean": 944.0,
+      "input_tokens_median": 944.0,
+      "input_tokens_stddev": 1.0,
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 2,
+      "output_tokens_mean": 35.0,
+      "output_tokens_median": 35.0,
+      "output_tokens_stddev": 7.07,
+      "pyarrow_dtype": "string",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "answer",
+      "column_type": "llm-text",
+      "input_tokens_mean": 931.0,
+      "input_tokens_median": 931.0,
+      "input_tokens_stddev": 4.0,
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 2,
+      "output_tokens_mean": 93.0,
+      "output_tokens_median": 93.0,
+      "output_tokens_stddev": 52.33,
+      "pyarrow_dtype": "string",
+      "simple_dtype": "string"
+    },
+    {
+      "column_name": "sft_validation",
+      "column_type": "llm-judge",
+      "input_tokens_mean": 1488.0,
+      "input_tokens_median": 1488.0,
+      "input_tokens_stddev": 31.0,
+      "num_null": 0,
+      "num_records": 2,
+      "num_unique": 2,
+      "output_tokens_mean": 59.5,
+      "output_tokens_median": 59.5,
+      "output_tokens_stddev": 9.19,
+      "pyarrow_dtype": "struct<constraint_compliance: struct<reasoning: string, score: string>>",
+      "simple_dtype": "dict"
+    }
+  ],
+  "config_hash": "sha256:76f20a43f484f1d663eeaca05ecdab6b479d161d4f87531fabcd0a830e5735e0",
+  "config_hash_algo": "sha256",
+  "config_hash_version": 1,
+  "dataset_name": "sft_instruction_answer_dataset",
+  "file_paths": {
+    "parquet-files": [
+      "parquet-files/batch_00000.parquet"
+    ]
+  },
+  "num_completed_batches": 1,
+  "original_target_num_records": 40,
+  "target_num_records": 40,
+  "total_num_batches": 1
+}

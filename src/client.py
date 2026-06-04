@@ -1,61 +1,92 @@
-import httpx
-import streamlit as st
-import asyncio
 import time
 
+import httpx
+import streamlit as st
 
-st.title("FastAPI Generate Text & File Upload Client")
-st.write("Upload multiple files to FastAPI")
 
-# Allow multiple file uploads
+API_BASE_URL = "http://127.0.0.1:8000/api/v1"
+
+
+st.title("Islah Project File Upload Client")
+st.write("Upload PDF, TXT, or JSONL files under a specific project_id")
+
+
+project_id = st.text_input(
+    "Project ID",
+    placeholder="example: project_fiqh_001",
+)
+
 files = st.file_uploader(
-    "Choose files", 
-    type=["pdf","txt","jsonl"],
-    accept_multiple_files=True
+    "Choose files",
+    type=["pdf", "txt", "jsonl"],
+    accept_multiple_files=True,
 )
 
 
-def upload_files(files_to_upload):
-    """Sync function to upload files"""
-    with httpx.Client(timeout=None,trust_env=False) as client:
+def upload_files(project_id: str, files_to_upload):
+    """
+    Upload files to:
+    POST /api/v1/projects/{project_id}/upload
+    """
+    url = f"{API_BASE_URL}/projects/{project_id}/upload"
+
+    with httpx.Client(timeout=None, trust_env=False) as client:
         response = client.post(
-            "http://127.0.0.1:8000/api/v1/upload",
+            url,
             files=files_to_upload,
         )
-        return response
+
+    return response
+
 
 if st.button("Submit"):
-    if files:
-        # Prepare files for upload
+    if not project_id:
+        st.warning("⚠️ Please enter project_id first.")
+
+    elif not files:
+        st.warning("⚠️ No files uploaded.")
+
+    else:
         files_to_upload = [
-            ("files", (file.name, file.getvalue(), file.type)) 
+            (
+                "files",
+                (
+                    file.name,
+                    file.getvalue(),
+                    file.type or "application/octet-stream",
+                ),
+            )
             for file in files
         ]
-        
-        st.write(f"Uploading {len(files)} file(s)...")
-        
-        # Start timer
+
+        st.write(f"Uploading {len(files)} file(s) to project: `{project_id}`")
+
         start_time = time.time()
-        
+
         try:
-            # Run sync function
-            response = upload_files(files_to_upload)
-            
-            # End timer
-            end_time = time.time()
-            upload_time = end_time - start_time
-            
-            # Display results
+            response = upload_files(
+                project_id=project_id,
+                files_to_upload=files_to_upload,
+            )
+
+            upload_time = time.time() - start_time
+
             if response.status_code == 200:
-                st.success(f"✅ Upload successful!")
+                st.success("✅ Upload successful!")
                 st.write(f"**Upload Time:** {upload_time:.2f} seconds")
-                st.write(f"**Response:** {response.text}")
+
+                try:
+                    st.json(response.json())
+                except Exception:
+                    st.write(response.text)
+
             else:
                 st.error(f"❌ Upload failed with status code: {response.status_code}")
-                st.write(response.text)
-                
+
+                try:
+                    st.json(response.json())
+                except Exception:
+                    st.write(response.text)
+
         except httpx.RequestError as e:
             st.error(f"❌ Error during upload: {str(e)}")
-            
-    else:
-        st.warning("⚠️ No files uploaded.")

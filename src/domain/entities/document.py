@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any , Literal, Optional
+from typing import Any, Literal
 from uuid import uuid4
 
 
@@ -8,8 +8,9 @@ from uuid import uuid4
 class Document:
     filename: str
     text: str
+    project_id: str
     id: str = field(default_factory=lambda: str(uuid4()))
-    source_type: Literal['pdf', 'txt', 'docx', 'html', 'jsonl'] = 'pdf'
+    source_type: Literal["pdf", "txt", "docx", "html", "jsonl", "unknown"] = "pdf"
     metadata: dict[str, Any] = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.utcnow)
 

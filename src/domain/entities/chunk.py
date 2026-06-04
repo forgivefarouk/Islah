@@ -10,6 +10,7 @@ class Chunk:
     filename: str
     text: str
     chunk_index: int
+    project_id: str
     id: str = field(default_factory=lambda: str(uuid4()))
     metadata: dict[str, Any] = field(default_factory=dict)
     created_at: datetime = field(default_factory=datetime.utcnow)

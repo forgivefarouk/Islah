@@ -1,0 +1,153 @@
+# configs/synthetic_sft_nemo_data_designer.yaml
+# Core formula:
+# Prompt = Role + Task + Constraints + Output Format + Input Slot(seed)
+
+name: sft_instruction_answer_nemo_data_designer
+
+prompt:
+  role: "You create realistic supervised fine-tuning instruction-answer data."
+
+  input_slot:
+    name: text
+    source: seed
+
+  personas:
+    mode: list        # none | list | file
+    field: persona    # used only when mode=file
+    values:
+      - "general user"
+      - "teacher"
+      - "technical expert"
+      - "customer support agent"
+
+  task_type:
+    mode: weighted
+    values:
+      question_answering: 30
+      reasoning: 20
+      extraction: 15
+      summarization: 15
+      procedural: 10
+      transformation: 10
+
+  constraints:
+    mode: list        # none | list | file
+    field: text       # used only when mode=file
+    min_per_sample: 1
+    max_per_sample: 2
+    values:
+      - id: concise
+        text: "The answer must be concise and no more than 80 words."
+      - id: three_bullets
+        text: "The answer must use exactly 3 bullet points."
+      - id: json_only
+        text: "The answer must be valid JSON only."
+      - id: no_markdown
+        text: "The answer must not use Markdown formatting."
+      - id: grounded
+        text: "The answer must use only facts from the input text."
+
+  difficulty:
+    mode: weighted
+    values:
+      easy: 30
+      medium: 50
+      hard: 20
+
+  output_format:
+    type: jsonl       # text | json | jsonl
+    fields:
+      - instruction
+      - answer
+
+seed:
+  type: jsonl
+  path: data/outputs/project_005/curated_jsonl/*.jsonl
+  text_field: text
+  id_fields:
+    - doc_id
+    - chunk_id
+    - title
+    - section
+    - domain
+
+generation:
+  mode: create        # preview | create
+  num_records: 50
+  preview_records: 5
+  batch_size: 25
+  random_seed: 42
+  dataset_name: sft_instruction_answer_dataset
+
+model:
+  provider:
+    name: ollama
+    provider_type: openai
+    endpoint: http://172.24.192.1:11434/v1
+    api_key: unused
+
+  generator:
+    alias: local-generator
+    model_name: gpt-oss:120b-cloud
+    temperature: 0.7
+    top_p: 0.95
+    max_tokens: 1024
+    skip_health_check: true
+
+  judge:
+    alias: local-judge
+    model_name: gpt-oss:120b-cloud
+    temperature: 0.0
+    top_p: 1.0
+    max_tokens: 1024
+    skip_health_check: true
+
+columns:
+  persona:
+    name: persona
+
+  task_type:
+    name: task_type
+
+  constraints_text:
+    name: constraints_text
+
+  constraints_json:
+    name: constraints_json
+
+  difficulty:
+    name: difficulty
+
+  instruction:
+    name: instruction
+    system_prompt_key: instruction_system
+    prompt_key: instruction_prompt
+
+  answer:
+    name: answer
+    system_prompt_key: answer_system
+    prompt_key: answer_prompt
+
+validation:
+  enabled: true
+  type: llm_judge
+  name: sft_validation
+  score_name: constraint_compliance
+  pass_value: PASS
+  fail_value: FAIL
+  system_prompt_key: judge_system
+  prompt_key: judge_prompt
+
+  checks:
+    empty_instruction: true
+    empty_answer: true
+    instruction_contains_constraints: true
+    answer_follows_constraints: true
+    answer_grounded_in_seed: true
+
+output:
+  dir: data/outputs/generated/sft
+  final_jsonl: instruction_answer_dataset.jsonl
+  final_csv: instruction_answer_dataset.csv
+  rejected_jsonl: instruction_answer_dataset_rejected.jsonl
+  validation_report_csv: instruction_answer_validation_report.csv

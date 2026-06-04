@@ -1,0 +1,408 @@
+{
+  "data_designer": {
+    "columns": [
+      {
+        "name": "role",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "sampler",
+        "skip": null,
+        "propagate_skip": true,
+        "sampler_type": "category",
+        "params": {
+          "values": [
+            "You create realistic supervised fine-tuning instruction-answer data."
+          ],
+          "weights": null,
+          "sampler_type": "category"
+        },
+        "conditional_params": {},
+        "convert_to": null
+      },
+      {
+        "name": "persona",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "sampler",
+        "skip": null,
+        "propagate_skip": true,
+        "sampler_type": "category",
+        "params": {
+          "values": [
+            "general user",
+            "teacher",
+            "technical expert",
+            "customer support agent"
+          ],
+          "weights": null,
+          "sampler_type": "category"
+        },
+        "conditional_params": {},
+        "convert_to": null
+      },
+      {
+        "name": "task_type",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "sampler",
+        "skip": null,
+        "propagate_skip": true,
+        "sampler_type": "category",
+        "params": {
+          "values": [
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "question_answering",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "reasoning",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "extraction",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "summarization",
+            "procedural",
+            "procedural",
+            "procedural",
+            "procedural",
+            "procedural",
+            "procedural",
+            "procedural",
+            "procedural",
+            "procedural",
+            "procedural",
+            "transformation",
+            "transformation",
+            "transformation",
+            "transformation",
+            "transformation",
+            "transformation",
+            "transformation",
+            "transformation",
+            "transformation",
+            "transformation"
+          ],
+          "weights": null,
+          "sampler_type": "category"
+        },
+        "conditional_params": {},
+        "convert_to": null
+      },
+      {
+        "name": "constraints_text",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "sampler",
+        "skip": null,
+        "propagate_skip": true,
+        "sampler_type": "category",
+        "params": {
+          "values": [
+            "- The answer must be concise and no more than 80 words.",
+            "- The answer must use exactly 3 bullet points.",
+            "- The answer must be valid JSON only.",
+            "- The answer must not use Markdown formatting.",
+            "- The answer must use only facts from the input text.",
+            "- The answer must be concise and no more than 80 words.\n- The answer must use exactly 3 bullet points.",
+            "- The answer must be concise and no more than 80 words.\n- The answer must be valid JSON only.",
+            "- The answer must be concise and no more than 80 words.\n- The answer must not use Markdown formatting.",
+            "- The answer must be concise and no more than 80 words.\n- The answer must use only facts from the input text.",
+            "- The answer must use exactly 3 bullet points.\n- The answer must be valid JSON only.",
+            "- The answer must use exactly 3 bullet points.\n- The answer must not use Markdown formatting.",
+            "- The answer must use exactly 3 bullet points.\n- The answer must use only facts from the input text.",
+            "- The answer must be valid JSON only.\n- The answer must not use Markdown formatting.",
+            "- The answer must be valid JSON only.\n- The answer must use only facts from the input text.",
+            "- The answer must not use Markdown formatting.\n- The answer must use only facts from the input text."
+          ],
+          "weights": null,
+          "sampler_type": "category"
+        },
+        "conditional_params": {},
+        "convert_to": null
+      },
+      {
+        "name": "constraints_json",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "sampler",
+        "skip": null,
+        "propagate_skip": true,
+        "sampler_type": "category",
+        "params": {
+          "values": [
+            "{\"ids\": [\"concise\"], \"text\": \"- The answer must be concise and no more than 80 words.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}]}",
+            "{\"ids\": [\"three_bullets\"], \"text\": \"- The answer must use exactly 3 bullet points.\", \"items\": [{\"id\": \"three_bullets\", \"text\": \"The answer must use exactly 3 bullet points.\"}]}",
+            "{\"ids\": [\"json_only\"], \"text\": \"- The answer must be valid JSON only.\", \"items\": [{\"id\": \"json_only\", \"text\": \"The answer must be valid JSON only.\"}]}",
+            "{\"ids\": [\"no_markdown\"], \"text\": \"- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}",
+            "{\"ids\": [\"grounded\"], \"text\": \"- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}",
+            "{\"ids\": [\"concise\", \"three_bullets\"], \"text\": \"- The answer must be concise and no more than 80 words.\\n- The answer must use exactly 3 bullet points.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}, {\"id\": \"three_bullets\", \"text\": \"The answer must use exactly 3 bullet points.\"}]}",
+            "{\"ids\": [\"concise\", \"json_only\"], \"text\": \"- The answer must be concise and no more than 80 words.\\n- The answer must be valid JSON only.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}, {\"id\": \"json_only\", \"text\": \"The answer must be valid JSON only.\"}]}",
+            "{\"ids\": [\"concise\", \"no_markdown\"], \"text\": \"- The answer must be concise and no more than 80 words.\\n- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}, {\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}",
+            "{\"ids\": [\"concise\", \"grounded\"], \"text\": \"- The answer must be concise and no more than 80 words.\\n- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"concise\", \"text\": \"The answer must be concise and no more than 80 words.\"}, {\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}",
+            "{\"ids\": [\"three_bullets\", \"json_only\"], \"text\": \"- The answer must use exactly 3 bullet points.\\n- The answer must be valid JSON only.\", \"items\": [{\"id\": \"three_bullets\", \"text\": \"The answer must use exactly 3 bullet points.\"}, {\"id\": \"json_only\", \"text\": \"The answer must be valid JSON only.\"}]}",
+            "{\"ids\": [\"three_bullets\", \"no_markdown\"], \"text\": \"- The answer must use exactly 3 bullet points.\\n- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"three_bullets\", \"text\": \"The answer must use exactly 3 bullet points.\"}, {\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}",
+            "{\"ids\": [\"three_bullets\", \"grounded\"], \"text\": \"- The answer must use exactly 3 bullet points.\\n- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"three_bullets\", \"text\": \"The answer must use exactly 3 bullet points.\"}, {\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}",
+            "{\"ids\": [\"json_only\", \"no_markdown\"], \"text\": \"- The answer must be valid JSON only.\\n- The answer must not use Markdown formatting.\", \"items\": [{\"id\": \"json_only\", \"text\": \"The answer must be valid JSON only.\"}, {\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}]}",
+            "{\"ids\": [\"json_only\", \"grounded\"], \"text\": \"- The answer must be valid JSON only.\\n- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"json_only\", \"text\": \"The answer must be valid JSON only.\"}, {\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}",
+            "{\"ids\": [\"no_markdown\", \"grounded\"], \"text\": \"- The answer must not use Markdown formatting.\\n- The answer must use only facts from the input text.\", \"items\": [{\"id\": \"no_markdown\", \"text\": \"The answer must not use Markdown formatting.\"}, {\"id\": \"grounded\", \"text\": \"The answer must use only facts from the input text.\"}]}"
+          ],
+          "weights": null,
+          "sampler_type": "category"
+        },
+        "conditional_params": {},
+        "convert_to": null
+      },
+      {
+        "name": "output_format",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "sampler",
+        "skip": null,
+        "propagate_skip": true,
+        "sampler_type": "category",
+        "params": {
+          "values": [
+            "{\"type\": \"jsonl\", \"fields\": [\"instruction\", \"answer\"]}"
+          ],
+          "weights": null,
+          "sampler_type": "category"
+        },
+        "conditional_params": {},
+        "convert_to": null
+      },
+      {
+        "name": "instruction",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "llm-text",
+        "skip": null,
+        "propagate_skip": true,
+        "prompt": "ROLE:\n{{ role }}\n\nTASK:\nCreate ONE realistic user instruction.\n\nPERSONA:\n{{ persona }}\n\nTASK TYPE:\n{{ task_type }}\n\nOUTPUT FORMAT THE ASSISTANT ANSWER MUST FOLLOW:\n{{ output_format }}\n\nFINAL ANSWER CONSTRAINTS:\n{{ constraints_text }}\n\nINPUT SLOT / SEED TEXT:\n\"\"\"\n{{ text }}\n\"\"\"\n\nRequirements:\n- The instruction must match the persona.\n- The instruction must match the selected task type.\n- The instruction must be answerable using only the seed text.\n- The instruction must naturally include the final-answer constraints.\n- Do not mention \"seed\", \"chunk\", \"context\", \"provided text\", or \"document text\".\n- Return only the instruction.",
+        "model_alias": "local-generator",
+        "system_prompt": "You create realistic user instructions for supervised fine-tuning datasets.\nReturn only the user instruction. Do not include explanations.",
+        "multi_modal_context": null,
+        "tool_alias": null,
+        "with_trace": "none",
+        "extract_reasoning_content": false
+      },
+      {
+        "name": "answer",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "llm-text",
+        "skip": null,
+        "propagate_skip": true,
+        "prompt": "ROLE:\n{{ role }}\n\nINPUT SLOT / SEED TEXT:\n\"\"\"\n{{ text }}\n\"\"\"\n\nUSER INSTRUCTION:\n\"\"\"\n{{ instruction }}\n\"\"\"\n\nFINAL ANSWER CONSTRAINTS:\n{{ constraints_text }}\n\nOUTPUT FORMAT:\n{{ output_format }}\n\nRules:\n- Use only the seed text.\n- Do not invent facts.\n- If the seed text does not specify the answer, say that it is not specified.\n- Follow all final-answer constraints exactly.\n- Return only the assistant answer.",
+        "model_alias": "local-generator",
+        "system_prompt": "You answer user instructions using only the supplied seed text.\nYou must obey all constraints and return only the final answer.",
+        "multi_modal_context": null,
+        "tool_alias": null,
+        "with_trace": "none",
+        "extract_reasoning_content": false
+      },
+      {
+        "name": "sft_validation",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "llm-judge",
+        "skip": null,
+        "propagate_skip": true,
+        "prompt": "Validate the generated supervised fine-tuning row below.\n\nROLE:\n{{ role }}\n\nINPUT SLOT / SEED TEXT:\n\"\"\"\n{{ text }}\n\"\"\"\n\nUSER INSTRUCTION:\n\"\"\"\n{{ instruction }}\n\"\"\"\n\nASSISTANT ANSWER:\n\"\"\"\n{{ answer }}\n\"\"\"\n\nFINAL ANSWER CONSTRAINTS:\n{{ constraints_text }}\n\nCONSTRAINT METADATA:\n{{ constraints_json }}\n\nOUTPUT FORMAT:\n{{ output_format }}\n\nValidation policy:\n1. FAIL if the user instruction is empty, whitespace only, or meaningless.\n2. FAIL if the assistant answer is empty, whitespace only, or meaningless.\n3. FAIL if the instruction does not clearly communicate the required constraints.\n4. FAIL if the instruction cannot be answered using only the seed text.\n5. FAIL if the answer uses facts that are not supported by the seed text.\n6. FAIL if the answer violates ANY listed final-answer constraint.\n7. PASS only when all checks pass.\n\nBe strict with formatting/counting constraints such as exact word counts,\nexact bullet counts, required/forbidden words, JSON-only answers,\ncasing rules, quotations, ending phrases, or any other listed constraint.\n\nReturn only PASS or FAIL through the configured score.",
+        "model_alias": "local-judge",
+        "system_prompt": "You are a strict dataset validator.\nJudge only PASS or FAIL according to the rubric. Do not be lenient.",
+        "multi_modal_context": null,
+        "tool_alias": null,
+        "with_trace": "none",
+        "extract_reasoning_content": false,
+        "scores": [
+          {
+            "name": "constraint_compliance",
+            "description": "PASS if the SFT row is valid; FAIL otherwise.",
+            "options": {
+              "PASS": "Instruction and answer are valid and all constraints are satisfied.",
+              "FAIL": "Instruction or answer is empty, unsupported, or violates constraints."
+            }
+          }
+        ]
+      },
+      {
+        "name": "id",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      },
+      {
+        "name": "document_id",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      },
+      {
+        "name": "filename",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      },
+      {
+        "name": "source_type",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      },
+      {
+        "name": "page",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      },
+      {
+        "name": "text",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      },
+      {
+        "name": "metadata",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      },
+      {
+        "name": "word_count",
+        "drop": false,
+        "allow_resize": false,
+        "column_type": "seed-dataset",
+        "skip": null,
+        "propagate_skip": true
+      }
+    ],
+    "model_configs": [
+      {
+        "alias": "local-generator",
+        "model": "gpt-oss:120b-cloud",
+        "inference_parameters": {
+          "generation_type": "chat-completion",
+          "max_parallel_requests": 4,
+          "timeout": null,
+          "extra_body": null,
+          "temperature": 0.7,
+          "top_p": 0.95,
+          "max_tokens": 1024
+        },
+        "provider": "ollama",
+        "skip_health_check": true
+      },
+      {
+        "alias": "local-judge",
+        "model": "gpt-oss:120b-cloud",
+        "inference_parameters": {
+          "generation_type": "chat-completion",
+          "max_parallel_requests": 4,
+          "timeout": null,
+          "extra_body": null,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "max_tokens": 256
+        },
+        "provider": "ollama",
+        "skip_health_check": true
+      }
+    ],
+    "tool_configs": [],
+    "seed_config": {
+      "source": {
+        "seed_type": "local",
+        "path": "data/outputs/project_005/curated_jsonl/a5c62517de3d.jsonl"
+      },
+      "sampling_strategy": "ordered",
+      "selection_strategy": null
+    },
+    "constraints": null,
+    "profilers": null,
+    "processors": null
+  },
+  "library_version": "0.6.0"
+}
