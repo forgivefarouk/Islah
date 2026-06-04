@@ -4,6 +4,11 @@
 
 name: sft_instruction_answer_nemo_data_designer
 
+runtime:
+  project_id: null
+  base_data_dir: /mnt/d/workspace/enterprise_ai/Islah/data
+
+
 prompt:
   role: "You create realistic supervised fine-tuning instruction-answer data."
 
@@ -60,16 +65,31 @@ prompt:
       - instruction
       - answer
 
+
+# ============================================================
+# Seed config
+#
+# For project-based FastAPI generation:
+#   1. The pipeline reads chunks from MongoDB by project_id.
+#   2. It exports them to:
+#      ${runtime.base_data_dir}/outputs/${runtime.project_id}/synthetic_sft/seed/mongo_chunks_seed.jsonl
+#   3. It patches seed.path automatically before generation.
+#
+# So keep path: null here.
+# ============================================================
 seed:
   type: jsonl
-  path: data/outputs/project_005/curated_jsonl/*.jsonl
+  path: null
   text_field: text
   id_fields:
     - doc_id
+    - document_id
     - chunk_id
     - title
     - section
     - domain
+    - filename
+
 
 generation:
   mode: create        # preview | create
@@ -78,6 +98,7 @@ generation:
   batch_size: 25
   random_seed: 42
   dataset_name: sft_instruction_answer_dataset
+
 
 model:
   provider:
@@ -101,6 +122,7 @@ model:
     top_p: 1.0
     max_tokens: 1024
     skip_health_check: true
+
 
 columns:
   persona:
@@ -128,6 +150,7 @@ columns:
     system_prompt_key: answer_system
     prompt_key: answer_prompt
 
+
 validation:
   enabled: true
   type: llm_judge
@@ -145,8 +168,9 @@ validation:
     answer_follows_constraints: true
     answer_grounded_in_seed: true
 
+
 output:
-  dir: data/outputs/generated/sft
+  dir: ${runtime.base_data_dir}/outputs/${runtime.project_id}/synthetic_sft/generated
   final_jsonl: instruction_answer_dataset.jsonl
   final_csv: instruction_answer_dataset.csv
   rejected_jsonl: instruction_answer_dataset_rejected.jsonl

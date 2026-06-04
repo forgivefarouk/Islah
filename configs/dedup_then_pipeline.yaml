@@ -1,102 +1,250 @@
-run_cleaning: true
+# run_exact_deduplication: false
+
+# runtime:
+#   project_id: null
+#   base_data_dir: /mnt/d/workspace/enterprise_ai/Islah/data
+
+
+# paths:
+#   input_dir: ${runtime.base_data_dir}/inputs/${runtime.project_id}
+#   output_dir: ${runtime.base_data_dir}/outputs/${runtime.project_id}
+
+#   exact_dedup_dir: ${paths.output_dir}/exact_dedup
+#   exact_clean_jsonl_dir: ${paths.output_dir}/exact_clean_jsonl
+#   exact_clean_jsonl_sharded_dir: ${paths.output_dir}/exact_clean_jsonl_sharded
+#   curated_jsonl_dir: ${paths.output_dir}/curated_jsonl
+
+
+
+
+
+# custom_modifiers:
+#   remove_book_index:
+#     _target_: src.infrastructure.nemo_curator.modifiers.remove_book_index_modifier.RemoveBookIndexModifier
+#     min_index_lines: 3
+#     min_index_ratio: 0.45
+#     remove_full_document: true
+#     remove_index_lines_from_mixed_text: true
+
+#   normalize_pdf_artifacts:
+#     _target_: src.infrastructure.nemo_curator.modifiers.normalize_pdf_artifacts_modifier.NormalizePdfArtifactsModifier
+
+#   # pii_redactor:
+#   #   _target_: src.infrastructure.nemo_curator.modifiers.pii_redactor_modifier.PiiRedactorModifier
+#   #   language: en
+#   #   supported_entities:
+#   #     - PERSON
+#   #     - EMAIL_ADDRESS
+#   #     - PHONE_NUMBER
+#   #     - ADDRESS
+#   #     - IP_ADDRESS
+#   #     - CREDIT_CARD
+#   #     - US_SSN
+#   #     - DATE_TIME
+#   #     - LOCATION
+#   #     - URL
+#   #   anonymize_action: replace
+#   #   replacement_template: "<PII>"
+
+# dedup:
+#   exact_workflow:
+#     _target_: nemo_curator.stages.deduplication.exact.workflow.ExactDeduplicationWorkflow
+
+#     input_path: ${paths.input_dir}
+#     output_path: ${paths.exact_dedup_dir}
+#     input_filetype: jsonl
+
+#     text_field: text
+
+#     assign_id: false
+#     id_field: id
+
+#     perform_removal: false
+#     input_blocksize: 8GiB
+
+#   remove_exact_workflow:
+#     _target_: nemo_curator.stages.text.deduplication.removal_workflow.TextDuplicatesRemovalWorkflow
+
+#     input_path: ${paths.input_dir}
+#     input_filetype: jsonl
+
+#     ids_to_remove_path: ${paths.exact_dedup_dir}/ExactDuplicateIds
+
+#     output_path: ${paths.exact_clean_jsonl_dir}
+#     output_filetype: jsonl
+#     output_file_extension: .jsonl
+#     output_mode: overwrite
+
+#     input_id_field: id
+#     ids_to_remove_duplicate_id_field: id
+
+
+
+# pipeline:
+#   name: jsonl_data_processing
+
+#   shard_lines_per_file: 10000
+
+#   input_path: ${paths.exact_clean_jsonl_sharded_dir}/*.jsonl
+#   output_path: ${paths.curated_jsonl_dir}
+#   text_field: text
+
+
+#   stages:
+
+#     - _target_: nemo_curator.stages.text.io.reader.JsonlReader
+#       file_paths: ${pipeline.input_path}
+#       files_per_partition: 1
+#       fields: null
+
+
+#     # - _target_: nemo_curator.stages.text.modules.Modify
+#     #   _args_:
+#     #     - ${custom_modifiers.remove_book_index}
+
+#     - _target_: nemo_curator.stages.text.modules.Modify
+#       _args_:
+#         - _target_: nemo_curator.stages.text.modifiers.UnicodeReformatter
+#           unescape_html: auto
+#           remove_terminal_escapes: true
+#           fix_encoding: true
+#           restore_byte_a0: true
+#           replace_lossy_sequences: true
+#           decode_inconsistent_utf8: true
+#           fix_c1_controls: true
+#           fix_latin_ligatures: true
+#           fix_character_width: true
+#           uncurl_quotes: true
+#           fix_line_breaks: true
+#           fix_surrogates: true
+#           remove_control_chars: true
+#           normalization: NFKC
+#           max_decode_length: 1000000
+#           explain: false
+
+#     - _target_: nemo_curator.stages.text.modules.Modify
+#       _args_:
+#         - _target_: nemo_curator.stages.text.modifiers.NewlineNormalizer
+
+#     - _target_: nemo_curator.stages.text.modules.Modify
+#       _args_:
+#         - _target_: nemo_curator.stages.text.modifiers.UrlRemover
+
+#     # - _target_: nemo_curator.stages.text.modules.Modify
+#     #   _args_:
+#     #     - ${custom_modifiers.normalize_pdf_artifacts}
+
+#     # - _target_: nemo_curator.stages.text.modules.Modify
+#     #   _args_:
+#     #     - ${custom_modifiers.pii_redactor}
+
+#     - _target_: nemo_curator.stages.text.modules.ScoreFilter
+#       filter_obj:
+#         _target_: nemo_curator.stages.text.filters.WordCountFilter
+#         min_words: 50
+#         max_words: 100000
+#       text_field: ${pipeline.text_field}
+#       score_field: word_count
+
+#     - _target_: nemo_curator.stages.text.io.writer.JsonlWriter
+#       path: ${pipeline.output_path}
+#       mode: overwrite
+
+# ============================================================
+# Main cleaning config
+#
+# Engine options:
+#   pipeline.engine=nemo
+#   pipeline.engine=datamap
+#
+# NeMo exact deduplication switch:
+#   run_exact_deduplication=true
+#   run_exact_deduplication=false
+# ============================================================
+
+run_exact_deduplication: true
 
 runtime:
   project_id: null
   base_data_dir: /mnt/d/workspace/enterprise_ai/Islah/data
+  repo_root: /mnt/d/workspace/enterprise_ai/Islah
 
 
+# ============================================================
+# Common paths for both NeMo and DataMap
+# ============================================================
 paths:
   input_dir: ${runtime.base_data_dir}/inputs/${runtime.project_id}
   output_dir: ${runtime.base_data_dir}/outputs/${runtime.project_id}
 
+  # NeMo internal outputs
   exact_dedup_dir: ${paths.output_dir}/exact_dedup
   exact_clean_jsonl_dir: ${paths.output_dir}/exact_clean_jsonl
   exact_clean_jsonl_sharded_dir: ${paths.output_dir}/exact_clean_jsonl_sharded
+
+  # Final common output used by chunking + MongoDB ingest
   curated_jsonl_dir: ${paths.output_dir}/curated_jsonl
 
+  # DataMap internal output
+  datamap_work_dir: ${paths.output_dir}/datamap_work
+
+  # DataMap generated config file.
+  # Python will create this file automatically before running datamap-rs.
+  datamap_generated_config_path: ./configs/datamap_filter_and_hash.yaml
 
 
+# ============================================================
+# Shared filters
+# ============================================================
+filters:
+  text:
+    min_words: 50
+    max_words: 100000
+
+  datamap:
+    min_text_length: 50
+    max_text_length: 100000
+    max_symbol_to_word_ratio: 0.25
+    max_bullet_ratio: 0.6
+    newline_max_consecutive: 2
+    word_count_field: word_count
+    hash_field: text_hash
+    hash_type: xxh3_128
 
 
-custom_modifiers:
-  remove_book_index:
-    _target_: src.infrastructure.nemo_curator.modifiers.remove_book_index_modifier.RemoveBookIndexModifier
-    min_index_lines: 3
-    min_index_ratio: 0.45
-    remove_full_document: true
-    remove_index_lines_from_mixed_text: true
-
-  normalize_pdf_artifacts:
-    _target_: src.infrastructure.nemo_curator.modifiers.normalize_pdf_artifacts_modifier.NormalizePdfArtifactsModifier
-
-  # pii_redactor:
-  #   _target_: src.infrastructure.nemo_curator.modifiers.pii_redactor_modifier.PiiRedactorModifier
-  #   language: en
-  #   supported_entities:
-  #     - PERSON
-  #     - EMAIL_ADDRESS
-  #     - PHONE_NUMBER
-  #     - ADDRESS
-  #     - IP_ADDRESS
-  #     - CREDIT_CARD
-  #     - US_SSN
-  #     - DATE_TIME
-  #     - LOCATION
-  #     - URL
-  #   anonymize_action: replace
-  #   replacement_template: "<PII>"
-
-dedup:
-  exact_workflow:
-    _target_: nemo_curator.stages.deduplication.exact.workflow.ExactDeduplicationWorkflow
-
-    input_path: ${paths.input_dir}
-    output_path: ${paths.exact_dedup_dir}
-    input_filetype: jsonl
-
-    text_field: text
-
-    assign_id: false
-    id_field: id
-
-    perform_removal: false
-    input_blocksize: 8GiB
-
-  remove_exact_workflow:
-    _target_: nemo_curator.stages.text.deduplication.removal_workflow.TextDuplicatesRemovalWorkflow
-
-    input_path: ${paths.input_dir}
-    input_filetype: jsonl
-
-    ids_to_remove_path: ${paths.exact_dedup_dir}/ExactDuplicateIds
-
-    output_path: ${paths.exact_clean_jsonl_dir}
-    output_filetype: jsonl
-    output_file_extension: .jsonl
-    output_mode: overwrite
-
-    input_id_field: id
-    ids_to_remove_duplicate_id_field: id
-
-
-
+# ============================================================
+# Main pipeline config
+#
+# pipeline.engine decides which runner to execute.
+#
+# Both engines must finish with final JSONL files in:
+#   ${pipeline.output_path}
+# ============================================================
 pipeline:
+  engine: nemo
   name: jsonl_data_processing
 
+  # Common input/output contract
+  raw_input_path: ${paths.input_dir}
+  output_path: ${paths.curated_jsonl_dir}
+
+  # NeMo runtime input after dedup + sharding
+  input_path: ${paths.exact_clean_jsonl_sharded_dir}/*.jsonl
+
+  text_field: text
   shard_lines_per_file: 1000
 
-  input_path: ${paths.exact_clean_jsonl_sharded_dir}/*.jsonl
-  output_path: ${paths.curated_jsonl_dir}
-  text_field: text
-
-
+  # ============================================================
+  # NeMo cleaning stages
+  #
+  # Keep this under pipeline.stages because your code reads:
+  #   self.cfg.pipeline.stages
+  # ============================================================
   stages:
-
     - _target_: nemo_curator.stages.text.io.reader.JsonlReader
       file_paths: ${pipeline.input_path}
       files_per_partition: 1
       fields: null
-
 
     - _target_: nemo_curator.stages.text.modules.Modify
       _args_:
@@ -141,11 +289,156 @@ pipeline:
     - _target_: nemo_curator.stages.text.modules.ScoreFilter
       filter_obj:
         _target_: nemo_curator.stages.text.filters.WordCountFilter
-        min_words: 50
-        max_words: 100000
+        min_words: ${filters.text.min_words}
+        max_words: ${filters.text.max_words}
       text_field: ${pipeline.text_field}
       score_field: word_count
 
     - _target_: nemo_curator.stages.text.io.writer.JsonlWriter
       path: ${pipeline.output_path}
       mode: overwrite
+
+
+# ============================================================
+# DataMap engine config
+#
+# Used when:
+#   pipeline.engine=datamap
+#
+# Python should generate:
+#   ${datamap.config_path}
+#
+# Then run:
+#   datamap-rs map \
+#     --input-dir ${datamap.input_dir} \
+#     --output-dir ${datamap.output_dir} \
+#     --config ${datamap.config_path}
+# ============================================================
+datamap:
+  # Keep this as datamap-rs because this is the binary name you used.
+  # If your built binary is named "datamap", change this path.
+  binary_path: ${runtime.repo_root}/external/datamap-rs/target/release/datamap-rs
+
+  input_dir: ${pipeline.raw_input_path}
+  output_dir: ${paths.datamap_work_dir}
+  final_dir: ${datamap.output_dir}/step_final
+
+  # This is the final output path used by chunking + MongoDB ingest.
+  normalized_output_dir: ${pipeline.output_path}
+
+  # Generated automatically from datamap.config below.
+  config_path: ${paths.datamap_generated_config_path}
+
+  overwrite: true
+
+  # Inline DataMap config.
+  # The DataMap runner should save this to datamap.config_path before running CLI.
+  config:
+    text_field: ${pipeline.text_field}
+
+    pipeline:
+      - name: non_null_filter
+
+      - name: add_id
+
+      - name: text_len_filter
+        kwargs:
+          lower_bound: ${filters.datamap.min_text_length}
+          upper_bound: ${filters.datamap.max_text_length}
+
+      - name: newline_removal_modifier
+        kwargs:
+          max_consecutive: ${filters.datamap.newline_max_consecutive}
+
+      - name: symbol_ratio_filter
+        kwargs:
+          max_symbol_to_word_ratio: ${filters.datamap.max_symbol_to_word_ratio}
+
+      - name: bullet_filter
+        kwargs:
+          max_bullet_ratio: ${filters.datamap.max_bullet_ratio}
+
+      - name: word_count_adder
+        kwargs:
+          word_count_field: ${filters.datamap.word_count_field}
+
+      - name: hash_annotator
+        kwargs:
+          hash_field: ${filters.datamap.hash_field}
+          text_field: ${pipeline.text_field}
+          hash_type: ${filters.datamap.hash_type}
+
+
+# ============================================================
+# Custom NeMo modifiers
+# ============================================================
+custom_modifiers:
+  remove_book_index:
+    _target_: src.infrastructure.nemo_curator.modifiers.remove_book_index_modifier.RemoveBookIndexModifier
+    min_index_lines: 3
+    min_index_ratio: 0.45
+    remove_full_document: true
+    remove_index_lines_from_mixed_text: true
+
+  normalize_pdf_artifacts:
+    _target_: src.infrastructure.nemo_curator.modifiers.normalize_pdf_artifacts_modifier.NormalizePdfArtifactsModifier
+
+  # pii_redactor:
+  #   _target_: src.infrastructure.nemo_curator.modifiers.pii_redactor_modifier.PiiRedactorModifier
+  #   language: en
+  #   supported_entities:
+  #     - PERSON
+  #     - EMAIL_ADDRESS
+  #     - PHONE_NUMBER
+  #     - ADDRESS
+  #     - IP_ADDRESS
+  #     - CREDIT_CARD
+  #     - US_SSN
+  #     - DATE_TIME
+  #     - LOCATION
+  #     - URL
+  #   anonymize_action: replace
+  #   replacement_template: "<PII>"
+
+
+# ============================================================
+# NeMo exact deduplication
+#
+# Used only when:
+#   pipeline.engine=nemo
+#
+# Controlled by:
+#   run_exact_deduplication=true
+#   run_exact_deduplication=false
+# ============================================================
+dedup:
+  exact_workflow:
+    _target_: nemo_curator.stages.deduplication.exact.workflow.ExactDeduplicationWorkflow
+
+    input_path: ${paths.input_dir}
+    output_path: ${paths.exact_dedup_dir}
+    input_filetype: jsonl
+
+    text_field: ${pipeline.text_field}
+
+    assign_id: false
+    id_field: id
+
+    perform_removal: false
+    input_blocksize: 8GiB
+
+  remove_exact_workflow:
+    _target_: nemo_curator.stages.text.deduplication.removal_workflow.TextDuplicatesRemovalWorkflow
+
+    input_path: ${paths.input_dir}
+    input_filetype: jsonl
+
+    ids_to_remove_path: ${paths.exact_dedup_dir}/ExactDuplicateIds
+
+    output_path: ${paths.exact_clean_jsonl_dir}
+    output_filetype: jsonl
+    output_file_extension: .jsonl
+    output_mode: overwrite
+
+    input_id_field: id
+    ids_to_remove_duplicate_id_field: id

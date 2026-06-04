@@ -6,11 +6,9 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from loguru import logger
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
-from application.synthetic_sft_generation import GenerateSyntheticSFTUseCase
-from infrastructure.config.hydra_loader import load_hydra_config
-from infrastructure.nemo_data_designer import NemoDataDesignerSFTGenerator
+from application.pipelines.run_synthetic_sft_pipeline import SyntheticSFTPipeline
 
 
 router = APIRouter(
@@ -20,23 +18,63 @@ router = APIRouter(
 
 
 class SyntheticSFTRequest(BaseModel):
-    config_name: str = "synthetic_sft_nemo_data_designer"
-    overrides: list[str] = Field(default_factory=list)
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "config_name": "synthetic_sft_nemo_data_designer",
+                "overrides": [
+                    "generation.mode=create",
+                    "generation.num_records=50",
+                    "generation.batch_size=25",
+                    "validation.enabled=true",
+                ],
+                "seed_limit": 0,
+            }
+        }
+    )
+
+    config_name: str = Field(
+        default="synthetic_sft_nemo_data_designer",
+        description="Hydra config name to load",
+    )
+
+    overrides: list[str] = Field(
+        default_factory=lambda: [
+            "generation.mode=create",
+            "generation.num_records=50",
+            "generation.batch_size=25",
+            "validation.enabled=true",
+        ],
+        description="Hydra overrides for synthetic SFT generation",
+    )
+
+    seed_limit: int = Field(
+        default=0,
+        description="Maximum Mongo chunks to use as seed. Use 0 for all chunks.",
+    )
 
 
-@router.post("/synthetic/sft")
-async def generate_synthetic_sft(request: SyntheticSFTRequest) -> dict[str, Any]:
+@router.post("/projects/{project_id}/synthetic/sft")
+async def generate_synthetic_sft_for_project(
+    project_id: str,
+    request: SyntheticSFTRequest,
+) -> dict[str, Any]:
     try:
-        cfg = load_hydra_config(
+        pipeline = SyntheticSFTPipeline()
+
+        return await pipeline.run(
+            project_id=project_id,
             config_name=request.config_name,
             overrides=request.overrides,
+            seed_limit=request.seed_limit,
         )
-        use_case = GenerateSyntheticSFTUseCase(
-            generator=NemoDataDesignerSFTGenerator(),
-        )
-        return await use_case.execute(cfg)
+
     except Exception as exc:
-        logger.exception("Synthetic SFT generation failed")
+        logger.exception(
+            "Synthetic SFT generation failed for project_id={}",
+            project_id,
+        )
+
         raise HTTPException(
             status_code=500,
             detail=f"Synthetic SFT generation failed: {exc}",

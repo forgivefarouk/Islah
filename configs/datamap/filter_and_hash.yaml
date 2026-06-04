@@ -1,0 +1,25 @@
+text_field: "text"
+
+pipeline:
+  - name: "non_null_filter"
+
+  - name: "add_id"
+
+  - name: "text_len_filter"
+    kwargs:
+      lower_bound: 50
+      upper_bound: 100000
+
+  - name: "newline_removal_modifier"
+    kwargs:
+      max_consecutive: 2
+
+  - name: "word_count_adder"
+    kwargs:
+      word_count_field: "word_count"
+
+  - name: "hash_annotator"
+    kwargs:
+      hash_field: "text_hash"
+      text_field: "text"
+      hash_type: "xxh3_128"

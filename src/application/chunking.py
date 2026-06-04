@@ -49,7 +49,8 @@ class RecursiveTextChunker(Chunker):
                     **(document.metadata or {}),
                 },
             )
-            for index, text in enumerate(texts)
+            for index, text in enumerate(texts) if text and len(text.split()) > 20
+
         ]
 
     def chunk_dataset(self, dataset: Dataset) -> tuple[Dataset, list[Chunk]]:

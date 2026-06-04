@@ -76,7 +76,7 @@ class MongoChunkRepository(ChunkRepository):
             mongo_chunk = MongoChunk(
                 project_id=resolved_project_id,
                 document_id=chunk.document_id,
-                filename=chunk.filename,
+                filename=chunk.filename or "unknown.jsonl",
                 text=chunk.text,
                 chunk_index=chunk.chunk_index,
                 chunk_key=chunk_key,

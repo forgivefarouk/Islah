@@ -70,6 +70,8 @@ docker compose up -d
 
 Or
 
+.venv/bin/python -m uvicorn src.main:app --app-dir src
+
 .venv/bin/python -m uvicorn src.main:app --app-dir src --workers 1
 ```
 
@@ -96,7 +98,7 @@ RAY_MAX_LIMIT_FROM_API_SERVER=50000 .venv/bin/ray start --head \
   --port=6379 \
   --dashboard-host=0.0.0.0 \
   --dashboard-port=8265 \
-  --num-cpus=6 \
+  --num-cpus=10 \
   --num-gpus=1 \
   --object-store-memory=2000000000 \
   --disable-usage-stats

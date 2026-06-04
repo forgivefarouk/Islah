@@ -21,12 +21,13 @@ class DedupCleaningPipeline:
 
     1. Connect to existing Ray cluster.
     2. Clear old output directories.
-    3. Run exact deduplication identification.
-    4. Run duplicate removal only if duplicate IDs exist.
-    5. If exact_clean_jsonl is empty, copy original input files there.
-    6. Split exact_clean_jsonl/*.jsonl into exact_clean_jsonl_sharded/*.jsonl.
-    7. Patch cleaning pipeline config to read from exact_clean_jsonl_sharded/*.jsonl.
-    8. Run cleaning pipeline with Xenna batch mode.
+    3. Optionally run exact deduplication identification.
+    4. Optionally run duplicate removal only if duplicate IDs exist.
+    5. If exact deduplication is disabled, copy original input files.
+    6. If exact_clean_jsonl is empty, copy original input files there.
+    7. Split exact_clean_jsonl/*.jsonl into exact_clean_jsonl_sharded/*.jsonl.
+    8. Patch cleaning pipeline config to read from exact_clean_jsonl_sharded/*.jsonl.
+    9. Run cleaning pipeline with Xenna batch mode.
     """
 
     _job_lock = asyncio.Lock()
@@ -114,10 +115,10 @@ class DedupCleaningPipeline:
         """
         Supports both cases:
 
-        Case 1: You added this to YAML:
+        Case 1: YAML has:
             paths.exact_clean_jsonl_sharded_dir
 
-        Case 2: You did not add it:
+        Case 2: YAML does not have it:
             default to ${paths.output_dir}/exact_clean_jsonl_sharded
         """
 
@@ -142,6 +143,25 @@ class DedupCleaningPipeline:
         )
 
         return default_dir
+
+    def get_final_output_dir(self) -> Path:
+        """
+        Common final output path.
+
+        Prefer:
+            pipeline.output_path
+
+        Fallback:
+            paths.curated_jsonl_dir
+        """
+
+        output_path = OmegaConf.select(
+            self.cfg,
+            "pipeline.output_path",
+            default=self.cfg.paths.curated_jsonl_dir,
+        )
+
+        return Path(str(output_path))
 
     def clear_output_dir(self, path: str | Path) -> None:
         path = Path(str(path))
@@ -264,13 +284,12 @@ class DedupCleaningPipeline:
 
     def copy_original_input_to_exact_clean_output(self) -> list[Path]:
         """
-        Fallback case:
+        Copy original input JSONL files into exact_clean_jsonl.
 
-        - Dedup found no duplicates.
-        - Duplicate removal produced no output.
-        - exact_clean_jsonl is empty.
-
-        Then deduplicated dataset == original input dataset.
+        Used when:
+        - exact deduplication is disabled
+        - or dedup found no duplicates
+        - or duplicate removal produced no output
         """
 
         input_dir = Path(str(self.cfg.paths.input_dir))
@@ -287,7 +306,7 @@ class DedupCleaningPipeline:
         if not input_files:
             raise FileNotFoundError(
                 f"No input JSONL files found in {input_dir}. "
-                f"Cannot prepare fallback exact_clean_jsonl."
+                f"Cannot prepare exact_clean_jsonl."
             )
 
         copied_files: list[Path] = []
@@ -302,13 +321,13 @@ class DedupCleaningPipeline:
             copied_files.append(destination_file)
 
             logger.info(
-                "Copied original input file to exact_clean_jsonl: {} -> {}",
+                "Copied input file to exact_clean_jsonl: {} -> {}",
                 source_file,
                 destination_file,
             )
 
         logger.success(
-            "Fallback prepared exact_clean_jsonl with {} file(s)",
+            "Prepared exact_clean_jsonl with {} file(s)",
             len(copied_files),
         )
 
@@ -346,7 +365,7 @@ class DedupCleaningPipeline:
         return self.copy_original_input_to_exact_clean_output()
 
     # ------------------------------------------------------------------
-    # Split exact_clean_jsonl into 1000-line shards
+    # Split exact_clean_jsonl into shards
     # ------------------------------------------------------------------
 
     def split_jsonl_files_for_cleaning(
@@ -363,10 +382,6 @@ class DedupCleaningPipeline:
             ${paths.exact_clean_jsonl_sharded_dir}/part_00000.jsonl
             ${paths.exact_clean_jsonl_sharded_dir}/part_00001.jsonl
             ...
-
-        Why:
-            More files = more file partitions = cleaning pipeline can use
-            more workers.
         """
 
         source_dir = Path(str(self.cfg.paths.exact_clean_jsonl_dir))
@@ -443,10 +458,6 @@ class DedupCleaningPipeline:
         Force the cleaning pipeline to read from:
 
             exact_clean_jsonl_sharded/*.jsonl
-
-        This means the code works even if your YAML still says:
-
-            pipeline.input_path: ${paths.exact_clean_jsonl_dir}/*.jsonl
         """
 
         sharded_dir = self.get_exact_clean_sharded_dir()
@@ -607,37 +618,66 @@ class DedupCleaningPipeline:
 
             logger.info("Loaded Hydra config:\n{}", OmegaConf.to_yaml(self.cfg))
 
-            run_cleaning = bool(self.cfg.get("run_cleaning", False))
+            run_exact_deduplication = bool(
+                self.cfg.get("run_exact_deduplication", True)
+            )
 
             exact_clean_sharded_dir = self.get_exact_clean_sharded_dir()
+            final_output_dir = self.get_final_output_dir()
 
-            # Clear old outputs from previous runs
-            self.clear_output_dir(self.cfg.paths.exact_dedup_dir)
+            # Clear old outputs from previous runs.
+            # If exact deduplication is disabled, do not clear exact_dedup_dir.
+            if run_exact_deduplication:
+                self.clear_output_dir(self.cfg.paths.exact_dedup_dir)
+
             self.clear_output_dir(self.cfg.paths.exact_clean_jsonl_dir)
             self.clear_output_dir(exact_clean_sharded_dir)
+            self.clear_output_dir(final_output_dir)
 
-            if run_cleaning:
-                self.clear_output_dir(self.cfg.paths.curated_jsonl_dir)
+            exact_result = None
+            removal_result = None
+            exact_time = 0.0
+            removal_time = 0.0
 
-            # Step 1: exact duplicate identification
-            exact_start = time.perf_counter()
-            exact_result = await self.run_exact_deduplication()
-            exact_time = time.perf_counter() - exact_start
+            if run_exact_deduplication:
+                # Step 1: exact duplicate identification
+                exact_start = time.perf_counter()
+                exact_result = await self.run_exact_deduplication()
+                exact_time = time.perf_counter() - exact_start
 
-            # Step 2: duplicate removal, or skip if no duplicate IDs
-            removal_start = time.perf_counter()
-            removal_result = await self.run_exact_duplicate_removal()
-            removal_time = time.perf_counter() - removal_start
+                # Step 2: duplicate removal, or skip if no duplicate IDs
+                removal_start = time.perf_counter()
+                removal_result = await self.run_exact_duplicate_removal()
+                removal_time = time.perf_counter() - removal_start
 
-            # Step 2.5: guarantee exact_clean_jsonl has JSONL files
-            clean_input_files = self.ensure_exact_clean_output_exists()
+                # Step 2.5: guarantee exact_clean_jsonl has JSONL files
+                clean_input_files = self.ensure_exact_clean_output_exists()
+
+            else:
+                logger.info(
+                    "Exact deduplication skipped because "
+                    "run_exact_deduplication=false"
+                )
+
+                exact_result = {
+                    "skipped": True,
+                    "reason": "run_exact_deduplication=false",
+                }
+
+                removal_result = {
+                    "skipped": True,
+                    "reason": "run_exact_deduplication=false",
+                }
+
+                # If dedup is disabled, original input becomes the cleaning input.
+                clean_input_files = self.copy_original_input_to_exact_clean_output()
 
             logger.info(
-                "Final dedup-clean input ready with {} JSONL file(s)",
+                "Final cleaning input ready with {} JSONL file(s)",
                 len(clean_input_files),
             )
 
-            # Step 2.6: split exact_clean_jsonl into 1000-line shard files
+            # Step 2.6: split exact_clean_jsonl into shard files
             shard_lines_per_file = int(
                 self.cfg.pipeline.get("shard_lines_per_file", 1000)
             )
@@ -651,33 +691,33 @@ class DedupCleaningPipeline:
                 len(sharded_clean_input_files),
             )
 
-            # Step 3: optional cleaning pipeline
-            cleaning_result = None
-            cleaning_time = 0.0
-
-            if run_cleaning:
-                cleaning_start = time.perf_counter()
-                cleaning_result = await self.run_cleaning_pipeline()
-                cleaning_time = time.perf_counter() - cleaning_start
-            else:
-                logger.info("Cleaning pipeline skipped because run_cleaning=false")
+            # Step 3: always run NeMo cleaning pipeline
+            cleaning_start = time.perf_counter()
+            cleaning_result = await self.run_cleaning_pipeline()
+            cleaning_time = time.perf_counter() - cleaning_start
 
             total_time = time.perf_counter() - total_start
 
             logger.success(
-                "Dedup + cleaning pipeline finished in {:.2f} seconds",
+                "NeMo dedup/cleaning pipeline finished in {:.2f} seconds",
                 total_time,
             )
 
-            response: dict[str, Any] = {
+            return {
+                "status": "success",
+                "engine": "nemo",
+                "run_exact_deduplication": run_exact_deduplication,
                 "exact_result": str(exact_result),
                 "removal_result": str(removal_result),
+                "cleaning_result": str(cleaning_result),
                 "exact_time_seconds": round(exact_time, 2),
                 "removal_time_seconds": round(removal_time, 2),
+                "cleaning_time_seconds": round(cleaning_time, 2),
                 "total_time_seconds": round(total_time, 2),
                 "dedup_output_path": str(self.cfg.paths.exact_dedup_dir),
                 "exact_clean_jsonl_path": str(self.cfg.paths.exact_clean_jsonl_dir),
                 "exact_clean_jsonl_sharded_path": str(exact_clean_sharded_dir),
+                "final_output_path": str(final_output_dir),
                 "clean_input_files_count": len(clean_input_files),
                 "clean_input_files": [str(file) for file in clean_input_files],
                 "sharded_clean_input_files_count": len(sharded_clean_input_files),
@@ -686,17 +726,6 @@ class DedupCleaningPipeline:
                 ],
                 "shard_lines_per_file": shard_lines_per_file,
             }
-
-            if run_cleaning:
-                response.update(
-                    {
-                        "cleaning_result": str(cleaning_result),
-                        "cleaning_time_seconds": round(cleaning_time, 2),
-                        "final_output_path": str(self.cfg.paths.curated_jsonl_dir),
-                    }
-                )
-
-            return response
 
 
 async def run_cleaning_pipeline(cfg: DictConfig) -> dict[str, Any]:
