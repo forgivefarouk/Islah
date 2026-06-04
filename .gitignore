@@ -9,10 +9,11 @@ __pycache__/
 __pycache__/
 *.pyc
 .env
+data/
 logs/
 uploads/
 outputs/
-data/
+
 
 
 # C extensions
