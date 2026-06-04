@@ -9,12 +9,15 @@ __pycache__/
 __pycache__/
 *.pyc
 .env
-data/
 logs/
+data/
+artifacts/
 uploads/
 outputs/
-inputs/
-artifacts/
+data/*
+artifacts/*
+!data/.gitkeep
+!artifacts/.gitkeep
 
 
 
