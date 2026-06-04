@@ -14,10 +14,13 @@ data/
 artifacts/
 uploads/
 outputs/
+notebooks/
 data/*
 artifacts/*
+notebooks/*
 !data/.gitkeep
 !artifacts/.gitkeep
+!notebooks/.gitkeep
 
 
 
