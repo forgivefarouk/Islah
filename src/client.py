@@ -71,7 +71,7 @@ if st.button("Submit"):
 
             upload_time = time.time() - start_time
 
-            if response.status_code == 200:
+            if response.status_code == 200 or response.status_code == 202:
                 st.success("✅ Upload successful!")
                 st.write(f"**Upload Time:** {upload_time:.2f} seconds")
 
