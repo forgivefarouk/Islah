@@ -1,3 +1,5 @@
 [submodule "external/datamap-rs"]
 	path = external/datamap-rs
 	url = https://github.com/allenai/datamap-rs
+[submodule "external/duplodocus"]
+	path = external/duplodocus

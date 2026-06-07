@@ -17,40 +17,54 @@ prompt:
     source: seed
 
   personas:
-    mode: list        # none | list | file
+    mode: file        # none | list | file
     field: persona    # used only when mode=file
-    values:
-      - "general user"
-      - "teacher"
-      - "technical expert"
-      - "customer support agent"
+    path: ./data/personas/persona.jsonl
+    values: []
+
+
+  # personas:
+  #   mode: list        # none | list | file
+  #   field: persona    # used only when mode=file
+  #   values:
+  #     - "general user"
+  #     - "technical expert"
+  #     - "customer support agent"
 
   task_type:
     mode: weighted
     values:
-      question_answering: 30
+      question_answering: 50
       reasoning: 20
       extraction: 15
       summarization: 15
-      procedural: 10
-      transformation: 10
+
 
   constraints:
-    mode: list        # none | list | file
-    field: text       # used only when mode=file
+    mode: file
+    path: ./data/constraints/sft_constraints.jsonl
+    field: text
+    id_field: id
     min_per_sample: 1
     max_per_sample: 2
-    values:
-      - id: concise
-        text: "The answer must be concise and no more than 80 words."
-      - id: three_bullets
-        text: "The answer must use exactly 3 bullet points."
-      - id: json_only
-        text: "The answer must be valid JSON only."
-      - id: no_markdown
-        text: "The answer must not use Markdown formatting."
-      - id: grounded
-        text: "The answer must use only facts from the input text."
+    values: []
+
+  # constraints:
+  #   mode: list        # none | list | file
+  #   field: text       # used only when mode=file
+  #   min_per_sample: 1
+  #   max_per_sample: 2
+  #   values:
+  #     - id: concise
+  #       text: "The answer must be concise and no more than 80 words."
+  #     - id: three_bullets
+  #       text: "The answer must use exactly 3 bullet points."
+  #     - id: json_only
+  #       text: "The answer must be valid JSON only."
+  #     - id: no_markdown
+  #       text: "The answer must not use Markdown formatting."
+  #     - id: grounded
+  #       text: "The answer must use only facts from the input text."
 
   difficulty:
     mode: weighted
@@ -58,6 +72,12 @@ prompt:
       easy: 30
       medium: 50
       hard: 20
+
+  instruction_language:
+    mode: weighted
+    values:
+      Arabic: 50
+      English: 50
 
   output_format:
     type: jsonl       # text | json | jsonl
@@ -128,14 +148,14 @@ columns:
   persona:
     name: persona
 
+  instruction_language:
+    name: instruction_language
+
   task_type:
     name: task_type
 
   constraints_text:
     name: constraints_text
-
-  constraints_json:
-    name: constraints_json
 
   difficulty:
     name: difficulty

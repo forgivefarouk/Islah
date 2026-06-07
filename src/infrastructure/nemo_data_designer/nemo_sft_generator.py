@@ -174,11 +174,22 @@ class NemoDataDesignerSFTGenerator(SyntheticSFTGeneratorPort):
                 drop=False,
             )
         )
+        
+        instruction_language_values = self._weighted_values(
+            cfg.get("prompt", {}).get("instruction_language", {}).get(
+                "values",
+                {"Arabic": 50, "English": 50},
+            )
+        )
+
         config_builder.add_column(
             self._category_sampler(
                 dd,
-                name=columns_cfg.get("constraints_json", {}).get("name", "constraints_json"),
-                values=[json.dumps(record, ensure_ascii=False) for record in constraint_records],
+                name=columns_cfg.get("instruction_language", {}).get(
+                    "name",
+                    "instruction_language",
+                ),
+                values=instruction_language_values,
                 drop=False,
             )
         )

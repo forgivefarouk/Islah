@@ -1,4 +1,3 @@
-"""Application pipeline for project-based synthetic SFT generation."""
 
 from __future__ import annotations
 

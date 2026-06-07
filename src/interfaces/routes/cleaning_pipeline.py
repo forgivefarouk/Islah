@@ -29,7 +29,6 @@ class CleaningPipelineRequest(BaseModel):
                 "config_name": "dedup_then_pipeline",
                 "overrides": [
                     "pipeline.engine=datamap",
-                    "run_exact_deduplication=false",
                 ],
             }
         }
@@ -43,12 +42,10 @@ class CleaningPipelineRequest(BaseModel):
     overrides: list[str] = Field(
         default_factory=lambda: [
             "pipeline.engine=datamap",
-            "run_exact_deduplication=false",
         ],
         description=(
             "Hydra overrides. Examples: "
-            "pipeline.engine=datamap, pipeline.engine=nemo, "
-            "run_exact_deduplication=true, run_exact_deduplication=false"
+            "pipeline.engine=datamap, pipeline.engine=nemo"
         ),
     )
 
@@ -76,7 +73,7 @@ async def run_cleaning_pipeline_background(
             run_cleaning_pipeline=run_cleaning_pipeline,
             reader=JSONLReader(),
             chunker=RecursiveTextChunker(
-                chunk_size=1000,
+                chunk_size=1024,
                 chunk_overlap=0,
             ),
             repository=repository,

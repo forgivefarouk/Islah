@@ -24,11 +24,9 @@ class SyntheticSFTRequest(BaseModel):
                 "config_name": "synthetic_sft_nemo_data_designer",
                 "overrides": [
                     "generation.mode=create",
-                    "generation.num_records=50",
-                    "generation.batch_size=25",
-                    "validation.enabled=true",
+                    "generation.num_records=5",
                 ],
-                "seed_limit": 0,
+                "seed_limit": 50,
             }
         }
     )
@@ -41,9 +39,7 @@ class SyntheticSFTRequest(BaseModel):
     overrides: list[str] = Field(
         default_factory=lambda: [
             "generation.mode=create",
-            "generation.num_records=50",
-            "generation.batch_size=25",
-            "validation.enabled=true",
+            "generation.num_records=5",
         ],
         description="Hydra overrides for synthetic SFT generation",
     )

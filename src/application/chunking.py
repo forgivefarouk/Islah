@@ -17,8 +17,8 @@ class Chunker(ABC):
 class RecursiveTextChunker(Chunker):
     def __init__(
         self,
-        chunk_size: int = 500,
-        chunk_overlap: int = 50,
+        chunk_size: int = 1024,
+        chunk_overlap: int = 0,
     ):
         self.splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,
@@ -33,7 +33,6 @@ class RecursiveTextChunker(Chunker):
             return []
 
         texts = self.splitter.split_text(document.text)
-        logger.info("Generated {} chunks", len(texts))
 
         return [
             Chunk(
@@ -49,7 +48,7 @@ class RecursiveTextChunker(Chunker):
                     **(document.metadata or {}),
                 },
             )
-            for index, text in enumerate(texts) if text and len(text.split()) > 20
+            for index, text in enumerate(texts) if text and len(text.split()) > 10
 
         ]
 
