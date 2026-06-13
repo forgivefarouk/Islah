@@ -22,7 +22,7 @@ external/*
 !artifacts/.gitkeep
 !external/.gitkeep
 notebooks/
-
+notebooks/*.ipynb
 
 # C extensions
 *.so
