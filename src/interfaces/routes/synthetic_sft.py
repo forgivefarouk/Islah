@@ -25,7 +25,6 @@ class SyntheticSFTRequest(BaseModel):
                 "overrides": [
                     "runtime.mode=create",
                     "runtime.num_records=5",
-                    "runtime.preview_records=2",
                 ],
                 "seed_limit": 50,
             }
