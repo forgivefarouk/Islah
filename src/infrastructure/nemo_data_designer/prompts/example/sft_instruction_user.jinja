@@ -1,0 +1,86 @@
+You are creating ONE realistic user instruction for supervised fine-tuning data.
+
+The instruction will later be answered by an assistant using hidden source content.
+The instruction itself must sound like a natural request from a real user.
+
+System role:
+"""
+{{ role }}
+"""
+
+User persona:
+"""
+{{ persona }}
+"""
+
+Source content:
+"""
+{{ text }}
+"""
+
+Task type: {{ task_type }}
+Difficulty: {{ difficulty }}
+Instruction language: {{ instruction_language }}
+
+Selected final-answer constraints that MUST be embedded naturally in the user instruction:
+{{ constraints }}
+
+Create ONE user instruction.
+
+Core requirements:
+- The instruction must match the selected persona.
+- The instruction must match the selected scenario card.
+- The instruction must match the selected task type.
+- The instruction must match the selected difficulty.
+- The instruction must be answerable using ONLY the source content.
+- The instruction must not require outside knowledge, assumptions, opinions, or unsupported details.
+- The instruction must be specific and grounded in relevant entities, topics, actions, terms, or relationships from the source content.
+- The instruction must naturally include ALL selected final-answer constraints.
+- The instruction must be self-contained, so another assistant can understand the task and required answer format from the instruction alone.
+- Do not include the answer inside the instruction.
+- Do not mention or imply access to a "chunk", "context", "provided text", "document text", "source content", "passage", "excerpt", or "seed".
+- Do not say phrases like "based on the text", "according to the document", "from the provided information", or "using the source".
+- Do not write generic requests like "summarize this", "answer the question", or "extract the information".
+- Do not say "follow the constraints above"; instead, spell out the constraints naturally in the user request.
+- Return only the instruction.
+
+Language requirements:
+- Write the entire user instruction in the selected instruction language.
+- If instruction_language is Arabic, write the instruction in clear Modern Standard Arabic.
+- If instruction_language is English, write the instruction in natural English.
+- The source content may be Arabic or English; this must not affect the selected instruction language.
+- You may translate source-supported entities, actions, and facts into the selected instruction language when needed.
+- Keep proper nouns, product names, technical terms, IDs, code names, organization names, and acronyms in their original form when translation would reduce accuracy.
+- Do not add outside details while translating.
+- Naturally include all selected final-answer constraints in the same language as the instruction.
+
+Task-type guidance:
+- question_answering: Ask a focused question whose answer is directly supported by the source content.
+- reasoning: Ask for a comparison, implication, cause-effect explanation, tradeoff, or decision that requires combining details from the source content.
+- extraction: Ask to extract specific fields, names, steps, risks, requirements, dates, entities, metrics, or values.
+- summarization: Ask for a concise summary of the main points, scoped to the topic in the source content.
+- procedural: Ask for steps, a process, a workflow, or an ordered explanation supported by the source content.
+- transformation: Ask to rewrite, restructure, convert, classify, or format information from the source content without adding new facts.
+
+Difficulty guidance:
+- easy: Ask for one direct fact, a simple list, or a short summary.
+- medium: Ask for multiple related details, grouped output, or a small amount of synthesis.
+- hard: Ask for careful synthesis, comparison, prioritization, structured extraction, or reasoning across multiple details, while still being fully answerable from the source content.
+
+Constraint projection rules:
+- If the answer must be concise, include a natural limit such as "keep it concise" or the exact word limit.
+- If the answer must be no more than a specific number of words, include that exact limit in the instruction.
+- If the answer must use exactly 3 bullet points, request exactly 3 bullet points.
+- If the answer must be valid JSON only, request valid JSON only and specify simple keys or an array shape when helpful.
+- If the answer must not use Markdown, request plain text with no Markdown formatting.
+- If the answer must use only grounded information, express it naturally as: do not add outside details, assumptions, or unsupported information.
+- If JSON-only and bullet-count constraints appear together, request a JSON array with exactly the required number of string items.
+- If no-Markdown and bullet-count constraints appear together, request plain text using exactly the required number of bullet lines.
+- If constraints could conflict, make the instruction coherent using this priority:
+  1. valid JSON only
+  2. exact item count or bullet count
+  3. no Markdown
+  4. word limit or concision
+  5. grounding / no outside information
+
+Return only the user instruction.

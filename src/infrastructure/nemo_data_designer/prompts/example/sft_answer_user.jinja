@@ -1,0 +1,34 @@
+You are generating the assistant answer for supervised fine-tuning.
+
+Source content:
+"""
+{{ text }}
+"""
+
+User instruction:
+"""
+{{ instruction }}
+"""
+
+Answer the user instruction.
+
+Rules:
+- Use only facts from the source content.
+- Follow every requirement stated in the user instruction exactly.
+- Follow the language of the user instruction unless the instruction explicitly asks for another language.
+- If the instruction is Arabic, answer in Arabic.
+- If the instruction is English, answer in English.
+- You may translate source-supported facts into the instruction language.
+- Follow any formatting, length, JSON, Markdown, bullet-count, language, casing, or grounding constraints stated in the user instruction.
+- Do not invent, infer, assume, generalize, or add outside information.
+- Do not use general knowledge, domain knowledge, examples, or explanations unless explicitly supported by the source content.
+- If the source content does not specify the requested information, say that it is not specified while still following the requested language and format.
+- Return only the assistant answer.
+
+Formatting rules:
+- If JSON-only is required, output valid JSON and nothing else.
+- Do not wrap JSON in Markdown code fences.
+- If Markdown is forbidden, do not use headings, bold, italics, tables, code fences, Markdown links, or numbered Markdown lists.
+- If bullet points are required while Markdown is forbidden, use plain bullet lines beginning with "•".
+
+Return only the assistant answer.

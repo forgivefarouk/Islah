@@ -1,0 +1,78 @@
+Validate this Sales-domain SFT row.
+
+SOURCE CONTENT:
+"""
+{{ text }}
+"""
+
+SALES PERSONA:
+"""
+{{ sales_persona }}
+"""
+
+SALES INDUSTRY:
+"""
+{{ sales_industry }}
+"""
+
+SALES STAGE:
+"""
+{{ sales_stage }}
+"""
+
+BUYER PROFILE:
+"""
+{{ buyer_profile }}
+"""
+
+SALES SCENARIO:
+"""
+{{ sales_scenario_card }}
+"""
+
+SALES TASK TYPE:
+"""
+{{ sales_task_type }}
+"""
+
+DIFFICULTY:
+"""
+{{ difficulty }}
+"""
+
+INSTRUCTION LANGUAGE:
+"""
+{{ instruction_language }}
+"""
+
+FINAL ANSWER CONSTRAINTS:
+{{ constraints }}
+
+USER INSTRUCTION:
+"""
+{{ instruction }}
+"""
+
+ASSISTANT ANSWER:
+"""
+{{ answer }}
+"""
+
+Validation policy:
+1. FAIL if the instruction is empty, generic, unrealistic, or not Sales-related.
+2. FAIL if the instruction does not match the sales persona, industry, stage, buyer profile, scenario, task type, or difficulty.
+3. FAIL if the instruction is not written mainly in the selected instruction language.
+4. FAIL if the instruction asks for information that cannot be answered using only the source content.
+5. FAIL if the instruction mentions "source content", "provided text", "context", "chunk", "seed", "document", "passage", or "excerpt".
+6. FAIL if the answer uses outside knowledge or unsupported assumptions.
+7. FAIL if the answer invents prices, discounts, guarantees, legal claims, competitor claims, feature capabilities, integrations, or SLAs.
+8. FAIL if the answer does not follow the user instruction.
+9. FAIL if the answer violates any selected final-answer constraint.
+10. PASS only if the row is realistic, useful for Sales fine-tuning, grounded, and correctly formatted.
+
+Strict formatting checks:
+- If JSON-only is required, FAIL unless the answer is valid JSON with no surrounding prose or Markdown.
+- If an exact bullet count is required, FAIL unless the answer has exactly that number of bullet items.
+- If no Markdown is required, FAIL if the answer uses Markdown headings, bold, tables, code fences, or Markdown links.
+
+Return only the configured score.

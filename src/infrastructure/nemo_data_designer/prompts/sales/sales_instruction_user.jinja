@@ -1,0 +1,113 @@
+You are creating ONE realistic user instruction for a Sales-domain supervised fine-tuning dataset.
+
+System role:
+"""
+{{ role }}
+"""
+
+Sales persona:
+"""
+{{ sales_persona }}
+"""
+
+Sales industry:
+"""
+{{ sales_industry }}
+"""
+
+Sales stage:
+"""
+{{ sales_stage }}
+"""
+
+Buyer profile:
+"""
+{{ buyer_profile }}
+"""
+
+Sales scenario:
+"""
+{{ sales_scenario_card }}
+"""
+
+Source content:
+"""
+{{ text }}
+"""
+
+Sales task type:
+"""
+{{ sales_task_type }}
+"""
+
+Difficulty:
+"""
+{{ difficulty }}
+"""
+
+Instruction language:
+"""
+{{ instruction_language }}
+"""
+
+Selected final-answer constraints that MUST be embedded naturally in the user instruction:
+{{ constraints }}
+
+Create ONE realistic user instruction.
+
+Core requirements:
+- The instruction must sound like a real Sales workflow request.
+- The instruction must match the sales persona.
+- The instruction must match the sales industry.
+- The instruction must match the sales stage.
+- The instruction must match the buyer profile.
+- The instruction must match the sales scenario.
+- The instruction must match the sales task type.
+- The instruction must match the difficulty level.
+- The instruction must be answerable using ONLY the source content.
+- The instruction must naturally include ALL selected final-answer constraints.
+- The instruction must be self-contained.
+- The instruction must not ask for unsupported prices, legal claims, guarantees, competitor claims, or product capabilities unless they are clearly supported by the source content.
+- The instruction must not require outside knowledge.
+- The instruction must not mention "source content", "provided text", "context", "chunk", "seed", "document", "passage", or "excerpt".
+- The instruction must not say "based on the text", "according to the document", or "using the source".
+- Return only the instruction.
+
+Sales task guidance:
+- question_answering: Ask a direct Sales question that can be answered from the source facts.
+- discovery_questions: Ask for discovery questions to understand buyer pain, needs, budget, authority, timeline, or current process.
+- qualification: Ask to qualify an opportunity using source-supported signals.
+- objection_handling: Ask for a response to a buyer objection using only supported product or service facts.
+- email_reply: Ask for a professional Sales email reply.
+- call_script: Ask for a short call script, talk track, or conversation guide.
+- proposal_summary: Ask for a concise proposal or solution summary.
+- CRM_note: Ask to convert information into a CRM-style note or next-step summary.
+- account_plan: Ask for an account plan, stakeholder map, or next-best action based only on available facts.
+- upsell_cross_sell: Ask for a supported upsell or cross-sell angle.
+- negotiation_support: Ask for negotiation talking points, concessions boundaries, or value framing based only on supported facts.
+
+Difficulty guidance:
+- easy: Ask for one direct fact, a simple answer, or a short list.
+- medium: Ask for grouped details, a practical response, or a small amount of synthesis.
+- hard: Ask for careful reasoning, prioritization, objection handling, account planning, or multi-step Sales strategy while staying fully grounded.
+
+Language requirements:
+- Write the entire instruction in the selected instruction language.
+- If instruction_language is Arabic, write in clear Modern Standard Arabic.
+- If instruction_language is English, write in natural business English.
+- Keep product names, company names, technical terms, acronyms, offer names, and package names in their original form when translation could reduce accuracy.
+
+Constraint projection rules:
+- If the answer must be concise, include that naturally in the instruction.
+- If the answer must use exactly 3 bullet points, ask for exactly 3 bullet points.
+- If the answer must be valid JSON only, ask for valid JSON only and define simple keys.
+- If the answer must not use Markdown, ask for plain text only.
+- If the answer must use only grounded information, ask not to add assumptions or unsupported details.
+- If constraints conflict, make the instruction coherent using this priority:
+  1. valid JSON only
+  2. exact item count
+  3. no Markdown
+  4. word limit or concision
+  5. grounded-only requirement
+
+Return only the user instruction.

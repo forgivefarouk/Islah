@@ -1,105 +1,21 @@
-# configs/synthetic_sft_nemo_data_designer.yaml
-# Core formula:
-# Prompt = Role + Task + Constraints + Output Format + Input Slot(seed)
-
-name: sft_instruction_answer_nemo_data_designer
+name: sales_sft_instruction_answer_dataset_factory
 
 runtime:
   project_id: null
   base_data_dir: /mnt/d/workspace/enterprise_ai/Islah/data
+  mode: create
+  num_records: 50
+  preview_records: 5
+  batch_size: 25
+  random_seed: 42
+  dataset_name: sales_sft_instruction_answer_dataset
+  output_dir: data/generated/sft/sales
 
-
-prompt:
-  role: "You create realistic supervised fine-tuning instruction-answer data."
-
-  input_slot:
-    name: text
-    source: seed
-
-  personas:
-    mode: file        # none | list | file
-    field: persona    # used only when mode=file
-    path: ./data/personas/persona.jsonl
-    values: []
-
-
-  # personas:
-  #   mode: list        # none | list | file
-  #   field: persona    # used only when mode=file
-  #   values:
-  #     - "general user"
-  #     - "technical expert"
-  #     - "customer support agent"
-
-  task_type:
-    mode: weighted
-    values:
-      question_answering: 50
-      reasoning: 20
-      extraction: 15
-      summarization: 15
-
-
-  constraints:
-    mode: file
-    path: ./data/constraints/sft_constraints.jsonl
-    field: text
-    id_field: id
-    min_per_sample: 1
-    max_per_sample: 2
-    values: []
-
-  # constraints:
-  #   mode: list        # none | list | file
-  #   field: text       # used only when mode=file
-  #   min_per_sample: 1
-  #   max_per_sample: 2
-  #   values:
-  #     - id: concise
-  #       text: "The answer must be concise and no more than 80 words."
-  #     - id: three_bullets
-  #       text: "The answer must use exactly 3 bullet points."
-  #     - id: json_only
-  #       text: "The answer must be valid JSON only."
-  #     - id: no_markdown
-  #       text: "The answer must not use Markdown formatting."
-  #     - id: grounded
-  #       text: "The answer must use only facts from the input text."
-
-  difficulty:
-    mode: weighted
-    values:
-      easy: 30
-      medium: 50
-      hard: 20
-
-  instruction_language:
-    mode: weighted
-    values:
-      Arabic: 50
-      English: 50
-
-  output_format:
-    type: jsonl       # text | json | jsonl
-    fields:
-      - instruction
-      - answer
-
-
-# ============================================================
-# Seed config
-#
-# For project-based FastAPI generation:
-#   1. The pipeline reads chunks from MongoDB by project_id.
-#   2. It exports them to:
-#      ${runtime.base_data_dir}/outputs/${runtime.project_id}/synthetic_sft/seed/mongo_chunks_seed.jsonl
-#   3. It patches seed.path automatically before generation.
-#
-# So keep path: null here.
-# ============================================================
 seed:
-  type: jsonl
+  enabled: true
+  source_type: auto
   path: null
+  format: jsonl
   text_field: text
   id_fields:
     - doc_id
@@ -110,88 +26,241 @@ seed:
     - domain
     - filename
 
-
-generation:
-  mode: create        # preview | create
-  num_records: 50
-  preview_records: 5
-  batch_size: 25
-  random_seed: 42
-  dataset_name: sft_instruction_answer_dataset
-
-
 model:
   provider:
-    name: ollama
+    name: openai
     provider_type: openai
-    endpoint: http://172.24.192.1:11434/v1
-    api_key: unused
+    endpoint: ${azure_openai_endpoint}
+    api_key: ${azure_open_api_key}
 
   generator:
     alias: local-generator
-    model_name: gpt-oss:120b-cloud
+    model_name: gpt-oss-120b
     temperature: 0.7
-    top_p: 0.95
+    top_p: 0.9
     max_tokens: 1024
     skip_health_check: true
 
   judge:
     alias: local-judge
-    model_name: gpt-oss:120b-cloud
+    model_name: gpt-oss-120b
     temperature: 0.0
     top_p: 1.0
     max_tokens: 1024
     skip_health_check: true
 
+debug:
+  log_prompt_templates: false
+  log_rendered_prompts_before_llm: true
+  rendered_prompts_jsonl: rendered_prompts_before_llm.jsonl
+  rendered_prompt_column_prefix: debug_prompt_
+  drop_rendered_prompt_debug_columns: false
+  dump_prompt_traces: false
+  prompt_traces_jsonl: prompt_traces_debug.jsonl
+  prompt_traces_raw_jsonl: prompt_traces_raw_debug.jsonl
+  log_rendered_prompts_to_console: false
+  max_prompt_log_chars: 12000
 
 columns:
-  persona:
-    name: persona
+  - name: role
+    type: sampler.category
+    enabled: true
+    drop: true
+    params:
+      values:
+        - "You create realistic supervised fine-tuning instruction-answer data for Sales domain assistants."
 
-  instruction_language:
-    name: instruction_language
+  - name: sales_persona
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      values_from:
+        source: jsonl
+        path: ./data/sales/sales_personas.jsonl
+        field: persona
+        required: true
 
-  task_type:
-    name: task_type
+  - name: sales_industry
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      mode: weighted
+      values:
+        telecom: 25
+        banking: 25
+        SaaS: 15
+        insurance: 10
+        retail: 10
+        manufacturing: 10
+        healthcare: 5
 
-  constraints_text:
-    name: constraints_text
+  - name: sales_stage
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      mode: weighted
+      values:
+        prospecting: 10
+        discovery: 15
+        qualification: 15
+        objection_handling: 15
+        demo_preparation: 10
+        proposal: 10
+        negotiation: 10
+        closing: 5
+        onboarding_handoff: 5
+        renewal_expansion: 5
 
-  difficulty:
-    name: difficulty
+  - name: buyer_profile
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      values_from:
+        source: jsonl
+        path: ./data/sales/buyer_profiles.jsonl
+        field: buyer_profile
+        required: true
 
-  instruction:
-    name: instruction
-    system_prompt_key: instruction_system
-    prompt_key: instruction_prompt
+  - name: sales_scenario_card
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      values_from:
+        source: jsonl
+        path: ./data/sales/sales_scenario_cards.jsonl
+        field: scenario_card
+        required: true
 
-  answer:
-    name: answer
-    system_prompt_key: answer_system
-    prompt_key: answer_prompt
+  - name: sales_task_type
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      mode: weighted
+      values:
+        question_answering: 15
+        discovery_questions: 12
+        qualification: 10
+        objection_handling: 15
+        email_reply: 10
+        call_script: 8
+        proposal_summary: 8
+        CRM_note: 6
+        account_plan: 6
+        upsell_cross_sell: 5
+        negotiation_support: 5
 
+  - name: difficulty
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      mode: weighted
+      values:
+        easy: 25
+        medium: 55
+        hard: 20
 
-validation:
-  enabled: true
-  type: llm_judge
-  name: sft_validation
-  score_name: constraint_compliance
-  pass_value: PASS
-  fail_value: FAIL
-  system_prompt_key: judge_system
-  prompt_key: judge_prompt
+  - name: constraints
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      values_from:
+        source: jsonl
+        path: ./data/sales/sales_constraints.jsonl
+        field: text
+        min_per_sample: 1
+        max_per_sample: 2
+        required: true
 
-  checks:
-    empty_instruction: true
-    empty_answer: true
-    instruction_contains_constraints: true
-    answer_follows_constraints: true
-    answer_grounded_in_seed: true
+  - name: instruction_language
+    type: sampler.category
+    enabled: true
+    drop: false
+    params:
+      mode: weighted
+      values:
+        Arabic: 50
+        English: 50
 
+  - name: instruction
+    type: llm.text
+    enabled: true
+    drop: false
+    model_ref: generator
+    prompts:
+      system:
+        source: file
+        path: ./src/infrastructure/nemo_data_designer/prompts/sales/sales_instruction_system.jinja
+      user:
+        source: file
+        path: ./src/infrastructure/nemo_data_designer/prompts/sales/sales_instruction_user.jinja
+    trace:
+      enabled: true
+      type: all_messages
+
+  - name: answer
+    type: llm.text
+    enabled: true
+    drop: false
+    model_ref: generator
+    prompts:
+      system:
+        source: file
+        path: ./src/infrastructure/nemo_data_designer/prompts/sales/sales_answer_system.jinja
+      user:
+        source: file
+        path: ./src/infrastructure/nemo_data_designer/prompts/sales/sales_answer_user.jinja
+    trace:
+      enabled: true
+      type: all_messages
+
+  - name: sft_validation
+    type: llm.judge
+    enabled: true
+    drop: false
+    model_ref: judge
+    prompts:
+      system:
+        source: file
+        path: ./src/infrastructure/nemo_data_designer/prompts/sales/sales_judge_system.jinja
+      user:
+        source: file
+        path: ./src/infrastructure/nemo_data_designer/prompts/sales/sales_judge_user.jinja
+    trace:
+      enabled: true
+      type: all_messages
+
+quality:
+  filters:
+    - type: judge_score
+      column: sft_validation
+      score_name: sales_quality
+      pass_value: PASS
+      fail_value: FAIL
+
+    - type: required_non_empty
+      columns:
+        - instruction
+        - answer
 
 output:
-  dir: ${runtime.base_data_dir}/outputs/${runtime.project_id}/synthetic_sft/generated
-  final_jsonl: instruction_answer_dataset.jsonl
-  final_csv: instruction_answer_dataset.csv
-  rejected_jsonl: instruction_answer_dataset_rejected.jsonl
-  validation_report_csv: instruction_answer_validation_report.csv
+  formats:
+    - jsonl
+    - csv
+
+  final_columns:
+    - instruction
+    - answer
+
+  files:
+    final_jsonl: sales_instruction_answer_dataset.jsonl
+    final_csv: sales_instruction_answer_dataset.csv
+    rejected_jsonl: sales_instruction_answer_dataset_rejected.jsonl
+    report_csv: sales_instruction_answer_validation_report.csv

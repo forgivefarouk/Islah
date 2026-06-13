@@ -8,7 +8,7 @@ API_BASE_URL = "http://127.0.0.1:8000/api/v1"
 
 
 st.title("Islah Project File Upload Client")
-st.write("Upload PDF, TXT, or JSONL files under a specific project_id")
+st.write("Upload PDF, TXT, JSONL, or DOCX files under a specific project_id")
 
 
 project_id = st.text_input(
@@ -18,7 +18,7 @@ project_id = st.text_input(
 
 files = st.file_uploader(
     "Choose files",
-    type=["pdf", "txt", "jsonl"],
+    type=["pdf", "txt", "jsonl", "docx"],
     accept_multiple_files=True,
 )
 

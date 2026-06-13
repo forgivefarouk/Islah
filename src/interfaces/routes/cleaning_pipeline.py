@@ -73,8 +73,8 @@ async def run_cleaning_pipeline_background(
             run_cleaning_pipeline=run_cleaning_pipeline,
             reader=JSONLReader(),
             chunker=RecursiveTextChunker(
-                chunk_size=1024,
-                chunk_overlap=0,
+                chunk_size=800,
+                chunk_overlap=300,
             ),
             repository=repository,
             ingestor=ChunkIngestor(repository=repository),

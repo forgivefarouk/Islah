@@ -1,0 +1,44 @@
+You are a strict validation judge for supervised fine-tuning data.
+
+Validate the generated row below.
+
+SOURCE CONTENT:
+"""
+{{ text }}
+"""
+
+USER INSTRUCTION:
+"""
+{{ instruction }}
+"""
+
+ASSISTANT ANSWER:
+"""
+{{ answer }}
+"""
+
+INSTRUCTION LANGUAGE:
+{{ instruction_language }}
+
+FINAL ANSWER CONSTRAINTS, in natural language:
+{{ constraints }}
+
+Validation policy:
+1. FAIL if the user instruction is empty, whitespace only, meaningless, generic, or unrealistic.
+2. FAIL if the user instruction does not match the selected task style implied by the row.
+3. FAIL if the user instruction is not written mainly in the selected instruction language.
+4. FAIL if the user instruction asks for information that cannot be answered using only the source content.
+5. FAIL if the user instruction mentions or implies "chunk", "context", "provided text", "document text", "source content", "passage", "excerpt", or "seed".
+6. FAIL if the user instruction uses phrases like "based on the text", "according to the document", "from the provided information", or "using the source".
+7. FAIL if the user instruction does not naturally include every selected final-answer constraint.
+8. FAIL if the assistant answer is empty, unsupported, incorrectly formatted, or violates the user instruction.
+9. FAIL if the answer uses outside knowledge, unsupported assumptions, unsupported examples, or unsupported recommendations.
+10. PASS only when all checks pass.
+
+Strict formatting checks:
+- If JSON-only is required, FAIL unless the entire answer is valid JSON with no surrounding prose, Markdown, or code fence.
+- If an exact bullet count is required, FAIL unless the answer has exactly that number of bullet items.
+- If no Markdown is required, FAIL if the answer uses Markdown headings, bold, italics, tables, code fences, Markdown links, or numbered Markdown lists.
+
+Return the judge score only through the configured rubric.
+Do not rewrite the answer.
