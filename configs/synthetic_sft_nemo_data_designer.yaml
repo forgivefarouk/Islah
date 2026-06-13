@@ -30,8 +30,8 @@ model:
   provider:
     name: openai
     provider_type: openai
-    endpoint: ${azure_openai_endpoint}
-    api_key: ${azure_open_api_key}
+    endpoint: 
+    api_key:
 
   generator:
     alias: local-generator
